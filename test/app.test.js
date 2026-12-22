@@ -11,6 +11,17 @@ test('the page is mobile-ready and loads the app', () => {
   assert.match(html, /type="module" src="app\.js"/);
 });
 
+test('the puzzle list and source appear above the board', () => {
+  const listIndex = html.indexOf('id="puzzle-list"');
+  const sourceIndex = html.indexOf('id="puzzle-source"');
+  const boardIndex = html.indexOf('id="board"');
+
+  assert.ok(listIndex >= 0);
+  assert.ok(sourceIndex > listIndex);
+  assert.ok(boardIndex > sourceIndex);
+  assert.match(html, /id="puzzle-title"/);
+});
+
 test('the keypad contains digits one through nine and one clear action', () => {
   const digits = [...html.matchAll(/data-digit="([1-9])"/g)].map((match) => Number(match[1]));
 
@@ -22,7 +33,9 @@ test('the page omits candidate and undo controls', () => {
   assert.doesNotMatch(html, /candidate|undo/i);
 });
 
-test('the layout includes the square grid, keypad, and selection styling', () => {
+test('the layout includes the puzzle list, square grid, keypad, and selection styling', () => {
+  assert.match(css, /\.puzzle-list/);
+  assert.match(css, /grid-template-columns:\s*repeat\(4,/);
   assert.match(css, /aspect-ratio:\s*1/);
   assert.match(css, /grid-template-columns:\s*repeat\(9,/);
   assert.match(css, /grid-template-columns:\s*repeat\(5,/);

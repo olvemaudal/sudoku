@@ -10,6 +10,11 @@
   <body>
     <main class="app">
       <h1 class="visually-hidden">Personal Sudoku trainer</h1>
+      <section class="puzzle-picker" aria-labelledby="puzzle-title">
+        <h2 id="puzzle-title" class="puzzle-title" aria-live="polite"></h2>
+        <ul id="puzzle-list" class="puzzle-list" aria-label="Puzzle dates"></ul>
+        <a id="puzzle-source" class="puzzle-source" target="_blank" rel="noreferrer">NYT via SudokuPad</a>
+      </section>
       <div id="board" class="board" role="grid" aria-label="Sudoku board"></div>
       <div id="keypad" class="keypad" role="group" aria-label="Number pad">
         <button class="key" type="button" data-digit="1">1</button>

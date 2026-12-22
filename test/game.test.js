@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { PUZZLE, SudokuGame } from '../game.js';
+import { PUZZLES } from '../puzzles.js';
+import { SudokuGame } from '../game.js';
 
 function countSolutions(puzzle, limit = 2) {
   const board = [...puzzle];
@@ -50,8 +51,25 @@ function countSolutions(puzzle, limit = 2) {
   return count;
 }
 
-test('the puzzle has exactly one solution', () => {
-  assert.equal(countSolutions(PUZZLE), 1);
+test('the four puzzles are newest first and have exactly one solution each', () => {
+  assert.deepEqual(PUZZLES.map((puzzle) => puzzle.date), [
+    '2025-12-22',
+    '2025-12-21',
+    '2025-12-20',
+    '2025-12-19',
+  ]);
+
+  for (const { puzzle } of PUZZLES) {
+    assert.equal(countSolutions(puzzle), 1);
+  }
+});
+
+test('only puzzle metadata and givens are stored', () => {
+  for (const puzzle of PUZZLES) {
+    assert.deepEqual(Object.keys(puzzle).sort(), ['date', 'id', 'label', 'puzzle', 'source', 'title']);
+    assert.equal(puzzle.puzzle.length, 81);
+    assert.match(puzzle.source, /^https:\/\/sudokupad\.com\/nyt\//);
+  }
 });
 
 test('the first editable cell is selected initially', () => {
@@ -59,18 +77,18 @@ test('the first editable cell is selected initially', () => {
 
   assert.equal(game.selectedIndex, 0);
   assert.equal(game.isGiven(0), false);
-  assert.equal(game.isGiven(3), true);
+  assert.equal(game.isGiven(2), true);
 });
 
 test('given and invalid cells cannot be selected', () => {
   const game = new SudokuGame();
 
-  assert.equal(game.select(3), false);
+  assert.equal(game.select(2), false);
   assert.equal(game.select(-1), false);
   assert.equal(game.select(81), false);
   assert.equal(game.select(1.5), false);
   assert.equal(game.selectedIndex, 0);
-  assert.equal(game.values[3], 2);
+  assert.equal(game.values[2], 3);
 });
 
 test('digits can be entered and replaced without changing the puzzle', () => {
@@ -92,8 +110,17 @@ test('the clear action empties only the selected editable cell', () => {
   game.enter(5);
   assert.equal(game.clear(), true);
   assert.equal(game.values[0], 0);
-  assert.equal(game.values[3], 2);
-  assert.equal(game.puzzle[3], 2);
+  assert.equal(game.values[2], 3);
+  assert.equal(game.puzzle[2], 3);
+});
+
+test('entries in one puzzle do not change another puzzle', () => {
+  const first = new SudokuGame(PUZZLES[0].puzzle);
+  const second = new SudokuGame(PUZZLES[1].puzzle);
+
+  first.enter(4);
+  assert.equal(first.values[0], 4);
+  assert.equal(second.values[0], 0);
 });
 
 test('invalid puzzles are rejected', () => {

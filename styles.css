@@ -38,6 +38,61 @@ button {
   border: 0;
 }
 
+.puzzle-picker {
+  margin-bottom: clamp(0.85rem, 3vw, 1.25rem);
+  text-align: center;
+}
+
+.puzzle-title {
+  margin: 0 0 0.5rem;
+  font-size: clamp(0.95rem, 4vw, 1.1rem);
+  line-height: 1.25;
+}
+
+.puzzle-list {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.puzzle-list li {
+  min-width: 0;
+}
+
+.puzzle-option {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.35rem 0.2rem;
+  border: 1px solid #818181;
+  border-radius: 4px;
+  background: #ffffff;
+  color: #111111;
+  font-size: clamp(0.75rem, 3.4vw, 0.95rem);
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.puzzle-option.active {
+  background: #111111;
+  color: #ffffff;
+}
+
+.puzzle-option:focus-visible {
+  outline: 3px solid #111111;
+  outline-offset: 2px;
+}
+
+.puzzle-source {
+  display: inline-block;
+  margin-top: 0.45rem;
+  color: #555555;
+  font-size: 0.75rem;
+}
+
 .board {
   display: grid;
   grid-template-columns: repeat(9, minmax(0, 1fr));

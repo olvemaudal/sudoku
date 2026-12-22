@@ -1,10 +1,35 @@
-import { PUZZLE, SudokuGame } from './game.js';
+import { PUZZLES } from './puzzles.js';
+import { SudokuGame } from './game.js';
 
 const board = document.querySelector('#board');
 const keypad = document.querySelector('#keypad');
-const game = new SudokuGame(PUZZLE);
+const puzzleTitle = document.querySelector('#puzzle-title');
+const puzzleList = document.querySelector('#puzzle-list');
+const puzzleSource = document.querySelector('#puzzle-source');
+const games = new Map(PUZZLES.map((puzzle) => [puzzle.id, new SudokuGame(puzzle.puzzle)]));
+const puzzleButtons = new Map();
+let activePuzzle = PUZZLES[0];
+let game = games.get(activePuzzle.id);
 const cells = [];
 let row;
+
+for (const puzzle of PUZZLES) {
+  const item = document.createElement('li');
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'puzzle-option';
+  button.textContent = puzzle.label;
+  button.title = puzzle.title;
+  button.dataset.puzzleId = puzzle.id;
+  button.addEventListener('click', () => {
+    activePuzzle = puzzle;
+    game = games.get(puzzle.id);
+    render();
+  });
+  item.append(button);
+  puzzleList.append(item);
+  puzzleButtons.set(puzzle.id, button);
+}
 
 for (let index = 0; index < 81; index += 1) {
   const rowIndex = Math.floor(index / 9);
@@ -71,6 +96,17 @@ document.addEventListener('keydown', (event) => {
 });
 
 function render() {
+  puzzleTitle.textContent = activePuzzle.title;
+  puzzleSource.href = activePuzzle.source;
+  puzzleSource.setAttribute('aria-label', `${activePuzzle.title} on SudokuPad`);
+  board.setAttribute('aria-label', `Sudoku board for ${activePuzzle.title}`);
+
+  puzzleButtons.forEach((button, id) => {
+    const active = id === activePuzzle.id;
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-pressed', String(active));
+  });
+
   cells.forEach((cell, index) => {
     const rowIndex = Math.floor(index / 9);
     const columnIndex = index % 9;
