@@ -1,4 +1,4 @@
-# sudoku
+# Sudoku
 A very simple and personal sudoku app with some special features.
 
 A mobile-first Sudoku trainer with one fixed puzzle and basic number entry. Given cells are locked, the selected cell is orange, and the keypad enters or clears digits. It intentionally has no candidate numbers, hints, undo, or automatic checking.
