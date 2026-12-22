@@ -22,6 +22,18 @@ test('the puzzle list and source appear above the board', () => {
   assert.match(html, /id="puzzle-title"/);
 });
 
+test('the clock, solve status, and replay control appear above the board', () => {
+  const clockIndex = html.indexOf('id="clock"');
+  const statusIndex = html.indexOf('id="solve-status"');
+  const replayIndex = html.indexOf('id="replay-button"');
+  const boardIndex = html.indexOf('id="board"');
+
+  assert.ok(clockIndex > 0);
+  assert.ok(statusIndex > clockIndex);
+  assert.ok(replayIndex > statusIndex);
+  assert.ok(boardIndex > replayIndex);
+});
+
 test('the keypad contains digits one through nine and one clear action', () => {
   const digits = [...html.matchAll(/data-digit="([1-9])"/g)].map((match) => Number(match[1]));
 
@@ -33,9 +45,12 @@ test('the page omits candidate and undo controls', () => {
   assert.doesNotMatch(html, /candidate|undo/i);
 });
 
-test('the layout includes the puzzle list, square grid, keypad, and selection styling', () => {
+test('the layout includes the puzzle list, game status, square grid, and keypad', () => {
   assert.match(css, /\.puzzle-list/);
   assert.match(css, /grid-template-columns:\s*repeat\(4,/);
+  assert.match(css, /\.game-meta/);
+  assert.match(css, /\.replay-button/);
+  assert.match(css, /\.board\.solved/);
   assert.match(css, /aspect-ratio:\s*1/);
   assert.match(css, /grid-template-columns:\s*repeat\(9,/);
   assert.match(css, /grid-template-columns:\s*repeat\(5,/);

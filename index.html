@@ -15,6 +15,11 @@
         <ul id="puzzle-list" class="puzzle-list" aria-label="Puzzle dates"></ul>
         <a id="puzzle-source" class="puzzle-source" target="_blank" rel="noreferrer">NYT via SudokuPad</a>
       </section>
+      <div class="game-meta">
+        <span id="clock" class="clock" aria-label="Elapsed time">00:00</span>
+        <span id="solve-status" class="solve-status" aria-live="polite"></span>
+        <button id="replay-button" class="replay-button" type="button" hidden>Replay</button>
+      </div>
       <div id="board" class="board" role="grid" aria-label="Sudoku board"></div>
       <div id="keypad" class="keypad" role="group" aria-label="Number pad">
         <button class="key" type="button" data-digit="1">1</button>

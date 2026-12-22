@@ -1,15 +1,21 @@
 import { PUZZLES } from './puzzles.js';
-import { SudokuGame } from './game.js';
+import { formatTime, SudokuGame } from './game.js';
+import { ReplayPlayer } from './replay.js';
 
 const board = document.querySelector('#board');
 const keypad = document.querySelector('#keypad');
+const keypadButtons = [...keypad.querySelectorAll('button')];
 const puzzleTitle = document.querySelector('#puzzle-title');
 const puzzleList = document.querySelector('#puzzle-list');
 const puzzleSource = document.querySelector('#puzzle-source');
+const clock = document.querySelector('#clock');
+const solveStatus = document.querySelector('#solve-status');
+const replayButton = document.querySelector('#replay-button');
 const games = new Map(PUZZLES.map((puzzle) => [puzzle.id, new SudokuGame(puzzle.puzzle)]));
 const puzzleButtons = new Map();
 let activePuzzle = PUZZLES[0];
 let game = games.get(activePuzzle.id);
+let replay = null;
 const cells = [];
 let row;
 
@@ -22,8 +28,18 @@ for (const puzzle of PUZZLES) {
   button.title = puzzle.title;
   button.dataset.puzzleId = puzzle.id;
   button.addEventListener('click', () => {
+    if (replay) {
+      return;
+    }
+
+    game.pause();
     activePuzzle = puzzle;
     game = games.get(puzzle.id);
+
+    if (game.events.length > 0) {
+      game.start();
+    }
+
     render();
   });
   item.append(button);
@@ -57,6 +73,10 @@ for (let index = 0; index < 81; index += 1) {
   }
 
   cell.addEventListener('click', () => {
+    if (replay) {
+      return;
+    }
+
     game.select(index);
     render();
   });
@@ -66,6 +86,10 @@ for (let index = 0; index < 81; index += 1) {
 }
 
 keypad.addEventListener('click', (event) => {
+  if (replay) {
+    return;
+  }
+
   const button = event.target.closest('button');
 
   if (!button || !keypad.contains(button)) {
@@ -82,6 +106,10 @@ keypad.addEventListener('click', (event) => {
 });
 
 document.addEventListener('keydown', (event) => {
+  if (replay || game.solved) {
+    return;
+  }
+
   if (/^[1-9]$/.test(event.key)) {
     game.enter(Number(event.key));
     render();
@@ -95,14 +123,58 @@ document.addEventListener('keydown', (event) => {
   }
 });
 
+replayButton.addEventListener('click', toggleReplay);
+
+function toggleReplay() {
+  if (replay) {
+    replay.stop();
+    return;
+  }
+
+  if (!game.solved) {
+    return;
+  }
+
+  game.pause();
+  const player = new ReplayPlayer(game, {
+    onEvent: () => render(),
+    onFinish: (sourceGame) => {
+      game = sourceGame;
+      replay = null;
+      render();
+    },
+  });
+
+  replay = player;
+  game = player.game;
+  render();
+  player.start();
+}
+
+function updateClock() {
+  const elapsed = replay ? replay.getElapsedMs() : game.getElapsedMs();
+  clock.textContent = formatTime(elapsed);
+}
+
 function render() {
+  const inputDisabled = replay !== null || game.solved;
+
   puzzleTitle.textContent = activePuzzle.title;
   puzzleSource.href = activePuzzle.source;
   puzzleSource.setAttribute('aria-label', `${activePuzzle.title} on SudokuPad`);
   board.setAttribute('aria-label', `Sudoku board for ${activePuzzle.title}`);
+  board.classList.toggle('solved', replay === null && game.solved);
+  solveStatus.textContent = replay ? 'Replaying' : game.solved ? 'Solved' : '';
+  solveStatus.classList.toggle('solved', replay === null && game.solved);
+  replayButton.hidden = replay === null && !game.solved;
+  replayButton.textContent = replay ? 'Stop replay' : 'Replay';
+  keypadButtons.forEach((button) => {
+    button.disabled = inputDisabled;
+  });
 
   puzzleButtons.forEach((button, id) => {
     const active = id === activePuzzle.id;
+    button.disabled = replay !== null;
     button.classList.toggle('active', active);
     button.setAttribute('aria-pressed', String(active));
   });
@@ -112,19 +184,22 @@ function render() {
     const columnIndex = index % 9;
     const value = game.values[index];
     const given = game.isGiven(index);
-    const selected = index === game.selectedIndex;
+    const selected = !game.solved && index === game.selectedIndex;
     const description = value === 0 ? 'empty' : `digit ${value}`;
 
     cell.textContent = value === 0 ? '' : String(value);
     cell.classList.toggle('given', given);
     cell.classList.toggle('selected', selected);
-    cell.disabled = given;
+    cell.disabled = given || inputDisabled;
     cell.setAttribute('aria-selected', String(selected));
     cell.setAttribute(
       'aria-label',
       `Row ${rowIndex + 1}, column ${columnIndex + 1}, ${given ? 'given ' : ''}${description}`,
     );
   });
+
+  updateClock();
 }
 
 render();
+setInterval(updateClock, 250);
