@@ -118,3 +118,82 @@ test('replay elapsed time is capped at the recorded solve duration', () => {
   assert.equal(player.getElapsedMs(), 100);
   player.stop();
 });
+
+test('10x replay preserves the initial delay and supports an in-progress game', () => {
+  const clock = createFakeClock();
+  const source = new SudokuGame(Array(81).fill(0), clock.now);
+  source.start();
+  clock.advance(1000);
+  source.select(0);
+  clock.advance(1000);
+  source.enter(4);
+
+  const scheduled = [];
+  let now = 5000;
+  const player = new ReplayPlayer(source, {
+    speed: 10,
+    now: () => now,
+    schedule: (callback, delay) => {
+      scheduled.push({ callback, delay });
+      return scheduled.length;
+    },
+    cancel: () => {},
+  });
+
+  function runNext() {
+    scheduled.shift().callback();
+  }
+
+  player.start();
+  assert.equal(scheduled[0].delay, 100);
+  now += 50;
+  assert.equal(player.getElapsedMs(), 500);
+  now += 50;
+  runNext();
+  assert.equal(scheduled[0].delay, 100);
+  now += 100;
+  runNext();
+
+  assert.equal(player.finished, true);
+  assert.equal(player.game.values[0], 4);
+  assert.equal(player.game.solved, false);
+  assert.equal(player.game.events.length, 0);
+  assert.equal(player.getElapsedMs(), 2000);
+});
+
+test('replay preserves trailing idle time', () => {
+  const clock = createFakeClock();
+  const source = new SudokuGame(Array(81).fill(0), clock.now);
+  source.start();
+  source.select(0);
+  clock.advance(1000);
+
+  const scheduled = [];
+  let now = 0;
+  const player = new ReplayPlayer(source, {
+    speed: 10,
+    now: () => now,
+    schedule: (callback, delay) => {
+      scheduled.push({ callback, delay });
+      return scheduled.length;
+    },
+    cancel: () => {},
+  });
+
+  player.start();
+  assert.equal(scheduled[0].delay, 0);
+  scheduled.shift().callback();
+  assert.equal(player.finished, false);
+  assert.equal(scheduled[0].delay, 100);
+  now += 100;
+  scheduled.shift().callback();
+
+  assert.equal(player.finished, true);
+  assert.equal(player.getElapsedMs(), 1000);
+});
+
+test('invalid replay speeds are rejected', () => {
+  const source = createSolvedGame();
+  assert.throws(() => new ReplayPlayer(source, { speed: 0 }), TypeError);
+  assert.throws(() => new ReplayPlayer(source, { speed: -1 }), TypeError);
+});

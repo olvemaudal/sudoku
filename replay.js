@@ -6,19 +6,24 @@ export class ReplayPlayer {
       now = Date.now,
       schedule = setTimeout,
       cancel = clearTimeout,
+      speed = 1,
       onEvent = () => {},
       onFinish = () => {},
     } = options;
+
+    if (!Number.isFinite(speed) || speed <= 0) {
+      throw new TypeError('Speed must be a positive number.');
+    }
 
     this.sourceGame = game;
     this.game = new SudokuGame(game.puzzle);
     this.game.selectedIndex = null;
     this.events = game.events.map((event) => ({ ...event }));
-    this.firstTime = this.events.length > 0 ? this.events[0].time : 0;
-    this.duration = Math.max(0, game.getElapsedMs() - this.firstTime);
+    this.duration = Math.max(0, game.getElapsedMs());
     this.now = now;
     this.schedule = schedule;
     this.cancel = cancel;
+    this.speed = speed;
     this.onEvent = onEvent;
     this.onFinish = onFinish;
     this.startedAt = null;
@@ -42,12 +47,22 @@ export class ReplayPlayer {
     }
 
     if (this.index >= this.events.length) {
-      this.finish();
+      const remaining = this.duration / this.speed - (this.now() - this.startedAt);
+
+      if (remaining > 0) {
+        this.timeoutId = this.schedule(() => {
+          this.timeoutId = null;
+          this.finish();
+        }, remaining);
+      } else {
+        this.finish();
+      }
+
       return;
     }
 
     const event = this.events[this.index];
-    const targetTime = event.time - this.firstTime;
+    const targetTime = event.time / this.speed;
     const elapsed = this.now() - this.startedAt;
     const delay = Math.max(0, targetTime - elapsed);
 
@@ -74,7 +89,7 @@ export class ReplayPlayer {
       return this.duration;
     }
 
-    return Math.min(this.duration, Math.max(0, this.now() - this.startedAt));
+    return Math.min(this.duration, Math.max(0, (this.now() - this.startedAt) * this.speed));
   }
 
   finish() {

@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const css = readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
+const appScript = readFileSync(new URL('../app.js', import.meta.url), 'utf8');
 
 test('the page is mobile-ready and loads the app', () => {
   assert.match(html, /name="viewport"/);
@@ -34,6 +35,13 @@ test('the clock, solve status, and replay control appear above the board', () =>
   assert.ok(boardIndex > replayIndex);
 });
 
+test('the active clock starts on load and replay is available at 10x', () => {
+  assert.match(appScript, /let game = games\.get\(activePuzzle\.id\);\ngame\.start\(\);/);
+  assert.match(appScript, /speed: 10/);
+  assert.match(html, /id="replay-button"[^>]*disabled>Replay 10×<\/button>/);
+  assert.doesNotMatch(html, /id="replay-button"[^>]*hidden/);
+});
+
 test('the keypad contains digits one through nine and one clear action', () => {
   const digits = [...html.matchAll(/data-digit="([1-9])"/g)].map((match) => Number(match[1]));
 
@@ -51,6 +59,7 @@ test('the layout includes the puzzle list, game status, square grid, and keypad'
   assert.match(css, /\.game-meta/);
   assert.match(css, /\.replay-button/);
   assert.match(css, /\.board\.solved/);
+  assert.match(css, /transition: background-color 80ms linear/);
   assert.match(css, /aspect-ratio:\s*1/);
   assert.match(css, /grid-template-columns:\s*repeat\(9,/);
   assert.match(css, /grid-template-columns:\s*repeat\(5,/);

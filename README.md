@@ -7,10 +7,10 @@ Only the fetched given digits are embedded; SudokuPad’s solutions and hint dat
 
 ## Solve recording and replay
 
-- Each puzzle’s clock starts on its first interaction and pauses while another puzzle is active.
+- The active puzzle’s clock starts when the page loads and when another puzzle is opened. It pauses while another puzzle is active or during replay.
 - Cell selections, digit entries, and clears are recorded in memory with the action, cell, digit, and elapsed time.
-- When the grid becomes full, its rows, columns, and boxes are validated. A valid solve locks input, stops the clock, marks the puzzle as solved, and shows **Replay**. An incorrect full grid receives no error marking and the clock continues; editing a full grid checks it again.
-- **Replay** uses the recorded active timing. **Stop replay** cancels playback and restores the solved board.
+- When the grid becomes full, its rows, columns, and boxes are validated. A valid solve locks input, stops the clock, and marks the puzzle as solved. An incorrect full grid receives no error marking and the clock continues; editing a full grid checks it again.
+- **Replay 10×** is available after the first recorded action, whether the puzzle is solved or still in progress. It animates the actions at ten times the recorded speed, then restores the current board and resumes the clock if it was running. **Stop replay** cancels playback.
 - Event logs and replay state are session-only and reset when the page is reloaded.
 
 ## Puzzle sources

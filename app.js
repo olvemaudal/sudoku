@@ -15,6 +15,7 @@ const games = new Map(PUZZLES.map((puzzle) => [puzzle.id, new SudokuGame(puzzle.
 const puzzleButtons = new Map();
 let activePuzzle = PUZZLES[0];
 let game = games.get(activePuzzle.id);
+game.start();
 let replay = null;
 const cells = [];
 let row;
@@ -35,11 +36,7 @@ for (const puzzle of PUZZLES) {
     game.pause();
     activePuzzle = puzzle;
     game = games.get(puzzle.id);
-
-    if (game.events.length > 0) {
-      game.start();
-    }
-
+    game.start();
     render();
   });
   item.append(button);
@@ -131,16 +128,23 @@ function toggleReplay() {
     return;
   }
 
-  if (!game.solved) {
+  if (game.events.length === 0) {
     return;
   }
 
+  const resumeAfterReplay = game.startedAt !== null && !game.solved;
   game.pause();
   const player = new ReplayPlayer(game, {
+    speed: 10,
     onEvent: () => render(),
     onFinish: (sourceGame) => {
       game = sourceGame;
       replay = null;
+
+      if (resumeAfterReplay && !game.solved) {
+        game.start();
+      }
+
       render();
     },
   });
@@ -164,10 +168,10 @@ function render() {
   puzzleSource.setAttribute('aria-label', `${activePuzzle.title} on SudokuPad`);
   board.setAttribute('aria-label', `Sudoku board for ${activePuzzle.title}`);
   board.classList.toggle('solved', replay === null && game.solved);
-  solveStatus.textContent = replay ? 'Replaying' : game.solved ? 'Solved' : '';
+  solveStatus.textContent = replay ? 'Replaying 10×' : game.solved ? 'Solved' : '';
   solveStatus.classList.toggle('solved', replay === null && game.solved);
-  replayButton.hidden = replay === null && !game.solved;
-  replayButton.textContent = replay ? 'Stop replay' : 'Replay';
+  replayButton.disabled = replay === null && game.events.length === 0;
+  replayButton.textContent = replay ? 'Stop replay' : 'Replay 10×';
   keypadButtons.forEach((button) => {
     button.disabled = inputDisabled;
   });

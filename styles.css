@@ -143,6 +143,11 @@ button {
   outline-offset: 2px;
 }
 
+.replay-button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
 .board {
   display: grid;
   grid-template-columns: repeat(9, minmax(0, 1fr));
@@ -214,6 +219,10 @@ button {
   opacity: 1;
   -webkit-text-fill-color: #111111;
   cursor: default;
+}
+
+.cell {
+  transition: background-color 80ms linear;
 }
 
 .cell.selected {
