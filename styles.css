@@ -1,0 +1,150 @@
+:root {
+  color-scheme: light;
+  font-family: Arial, Helvetica, sans-serif;
+  background: #ffffff;
+  color: #111111;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 20rem;
+  background: #ffffff;
+}
+
+button {
+  font: inherit;
+}
+
+.app {
+  width: min(100%, 36rem);
+  margin: 0 auto;
+  padding: clamp(0.75rem, 3vw, 1.5rem);
+  padding-bottom: max(clamp(0.75rem, 3vw, 1.5rem), env(safe-area-inset-bottom));
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  grid-template-rows: repeat(9, minmax(0, 1fr));
+  width: 100%;
+  aspect-ratio: 1;
+  border: 4px solid #111111;
+  background: #ffffff;
+  user-select: none;
+}
+
+.board-row {
+  display: contents;
+}
+
+.cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-right: 1px solid #b8b8b8;
+  border-bottom: 1px solid #b8b8b8;
+  border-radius: 0;
+  background: #ffffff;
+  color: #111111;
+  font-size: clamp(1.25rem, 7vw, 2.25rem);
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.board-row .cell:last-child {
+  border-right: 0;
+}
+
+.board-row:last-child .cell {
+  border-bottom: 0;
+}
+
+.cell.box-right {
+  border-right: 3px solid #929292;
+}
+
+.cell.box-bottom {
+  border-bottom: 3px solid #929292;
+}
+
+.cell.given,
+.cell.given:disabled {
+  background: #e3e3e3;
+  color: #111111;
+  opacity: 1;
+  -webkit-text-fill-color: #111111;
+  cursor: default;
+}
+
+.cell.selected {
+  background: #ffa500;
+}
+
+.cell:focus-visible {
+  outline: 3px solid #111111;
+  outline-offset: -3px;
+}
+
+.keypad {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: clamp(0.55rem, 2.4vw, 0.8rem);
+  margin-top: clamp(1.75rem, 7vw, 2.75rem);
+}
+
+.key {
+  min-height: clamp(2.8rem, 13vw, 4rem);
+  padding: 0.35rem;
+  border: 1px solid #818181;
+  border-radius: 4px;
+  background: linear-gradient(#efefef, #d9d9d9);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 35%);
+  color: #111111;
+  font-size: clamp(1.4rem, 6.5vw, 2rem);
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.key:active {
+  background: #cfcfcf;
+  box-shadow: none;
+  transform: translateY(1px);
+}
+
+.key:focus-visible {
+  outline: 3px solid #111111;
+  outline-offset: 2px;
+}
+
+.key-clear {
+  font-size: clamp(1.6rem, 7vw, 2.2rem);
+  font-weight: 400;
+}
