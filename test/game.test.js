@@ -84,12 +84,38 @@ test('the four puzzles are newest first and have exactly one solution each', () 
   }
 });
 
-test('only puzzle metadata and givens are stored', () => {
+test('puzzle metadata, givens, and check solutions are stored', () => {
   for (const puzzle of PUZZLES) {
-    assert.deepEqual(Object.keys(puzzle).sort(), ['date', 'id', 'label', 'puzzle', 'source', 'title']);
+    assert.deepEqual(Object.keys(puzzle).sort(), ['date', 'id', 'label', 'puzzle', 'solution', 'source', 'title']);
     assert.equal(puzzle.puzzle.length, 81);
     assert.match(puzzle.source, /^https:\/\/sudokupad\.com\/nyt\//);
+    assert.match(puzzle.solution, /^[1-9]{81}$/);
+    assert.equal(new SudokuGame([...puzzle.solution].map(Number)).isSolved(), true);
+
+    puzzle.puzzle.forEach((value, index) => {
+      if (value !== 0) {
+        assert.equal(String(value), puzzle.solution[index]);
+      }
+    });
   }
+});
+
+test('check finds only wrong user-entered digits', () => {
+  const game = new SudokuGame(PUZZLES[0].puzzle);
+  const { solution } = PUZZLES[0];
+  const correctDigit = Number(solution[0]);
+  const wrongDigit = correctDigit % 9 + 1;
+
+  game.enter(wrongDigit);
+  game.select(1);
+  game.enter(Number(solution[1]));
+
+  assert.deepEqual([...game.findWrongCells(solution)], [0]);
+
+  game.select(0);
+  game.enter(correctDigit);
+  assert.deepEqual([...game.findWrongCells(solution)], []);
+  assert.throws(() => game.findWrongCells(''), TypeError);
 });
 
 test('the first editable cell is selected initially', () => {

@@ -6,10 +6,10 @@ const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const css = readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
 const appScript = readFileSync(new URL('../app.js', import.meta.url), 'utf8');
 
-test('the page is mobile-ready and loads the app', () => {
+test('the page is mobile-ready and loads versioned app assets', () => {
   assert.match(html, /name="viewport"/);
-  assert.match(html, /href="styles\.css"/);
-  assert.match(html, /type="module" src="app\.js"/);
+  assert.match(html, /href="styles\.css\?v=20251222-check"/);
+  assert.match(html, /type="module" src="app\.js\?v=20251222-check"/);
 });
 
 test('the puzzle list and source appear above the board', () => {
@@ -38,8 +38,18 @@ test('the clock, solve status, and replay control appear above the board', () =>
 test('the active clock starts on load and replay is available at 10x', () => {
   assert.match(appScript, /let game = games\.get\(activePuzzle\.id\);\ngame\.start\(\);/);
   assert.match(appScript, /speed: 10/);
+  assert.match(appScript, /minimumFrameMs: 80/);
   assert.match(html, /id="replay-button"[^>]*disabled>Replay 10×<\/button>/);
   assert.doesNotMatch(html, /id="replay-button"[^>]*hidden/);
+});
+
+test('the check button follows the keypad and wrong digits have red styling', () => {
+  assert.ok(html.indexOf('id="check-button"') > html.indexOf('id="keypad"'));
+  assert.match(html, /id="check-button"[^>]*disabled>Check<\/button>/);
+  assert.match(appScript, /findWrongCells/);
+  assert.match(css, /\.check-button/);
+  assert.match(css, /\.cell\.wrong/);
+  assert.match(css, /#ffcdd2/i);
 });
 
 test('the keypad contains digits one through nine and one clear action', () => {

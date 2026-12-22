@@ -192,8 +192,39 @@ test('replay preserves trailing idle time', () => {
   assert.equal(player.getElapsedMs(), 1000);
 });
 
-test('invalid replay speeds are rejected', () => {
+test('minimum frame timing keeps rapid replay actions visible', () => {
+  const clock = createFakeClock();
+  const source = new SudokuGame(Array(81).fill(0), clock.now);
+  source.start();
+  source.select(0);
+  clock.advance(10);
+  source.enter(1);
+  clock.advance(10);
+  source.enter(2);
+
+  const scheduled = [];
+  let now = 0;
+  const player = new ReplayPlayer(source, {
+    speed: 10,
+    minimumFrameMs: 80,
+    now: () => now,
+    schedule: (callback, delay) => {
+      scheduled.push({ callback, delay });
+      return scheduled.length;
+    },
+    cancel: () => {},
+  });
+
+  player.start();
+  assert.equal(scheduled[0].delay, 80);
+  now += 80;
+  scheduled.shift().callback();
+  assert.equal(scheduled[0].delay, 80);
+});
+
+test('invalid replay speeds and frame times are rejected', () => {
   const source = createSolvedGame();
   assert.throws(() => new ReplayPlayer(source, { speed: 0 }), TypeError);
   assert.throws(() => new ReplayPlayer(source, { speed: -1 }), TypeError);
+  assert.throws(() => new ReplayPlayer(source, { minimumFrameMs: -1 }), TypeError);
 });

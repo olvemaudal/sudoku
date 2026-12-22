@@ -1,6 +1,6 @@
-import { PUZZLES } from './puzzles.js';
-import { formatTime, SudokuGame } from './game.js';
-import { ReplayPlayer } from './replay.js';
+import { PUZZLES } from './puzzles.js?v=20251222-check';
+import { formatTime, SudokuGame } from './game.js?v=20251222-check';
+import { ReplayPlayer } from './replay.js?v=20251222-check';
 
 const board = document.querySelector('#board');
 const keypad = document.querySelector('#keypad');
@@ -11,7 +11,9 @@ const puzzleSource = document.querySelector('#puzzle-source');
 const clock = document.querySelector('#clock');
 const solveStatus = document.querySelector('#solve-status');
 const replayButton = document.querySelector('#replay-button');
+const checkButton = document.querySelector('#check-button');
 const games = new Map(PUZZLES.map((puzzle) => [puzzle.id, new SudokuGame(puzzle.puzzle)]));
+const wrongCells = new Map(PUZZLES.map((puzzle) => [puzzle.id, new Set()]));
 const puzzleButtons = new Map();
 let activePuzzle = PUZZLES[0];
 let game = games.get(activePuzzle.id);
@@ -94,9 +96,13 @@ keypad.addEventListener('click', (event) => {
   }
 
   if (button.dataset.digit) {
-    game.enter(Number(button.dataset.digit));
+    if (game.enter(Number(button.dataset.digit))) {
+      clearWrongMark();
+    }
   } else if (button.dataset.action === 'clear') {
-    game.clear();
+    if (game.clear()) {
+      clearWrongMark();
+    }
   }
 
   render();
@@ -108,19 +114,38 @@ document.addEventListener('keydown', (event) => {
   }
 
   if (/^[1-9]$/.test(event.key)) {
-    game.enter(Number(event.key));
+    if (game.enter(Number(event.key))) {
+      clearWrongMark();
+    }
+
     render();
     return;
   }
 
   if (event.key === 'Backspace' || event.key === 'Delete' || event.key === '0') {
     event.preventDefault();
-    game.clear();
+
+    if (game.clear()) {
+      clearWrongMark();
+    }
+
     render();
   }
 });
 
 replayButton.addEventListener('click', toggleReplay);
+checkButton.addEventListener('click', () => {
+  if (replay || game.solved) {
+    return;
+  }
+
+  wrongCells.set(activePuzzle.id, game.findWrongCells(activePuzzle.solution));
+  render();
+});
+
+function clearWrongMark() {
+  wrongCells.get(activePuzzle.id).delete(game.selectedIndex);
+}
 
 function toggleReplay() {
   if (replay) {
@@ -136,6 +161,7 @@ function toggleReplay() {
   game.pause();
   const player = new ReplayPlayer(game, {
     speed: 10,
+    minimumFrameMs: 80,
     onEvent: () => render(),
     onFinish: (sourceGame) => {
       game = sourceGame;
@@ -162,6 +188,8 @@ function updateClock() {
 
 function render() {
   const inputDisabled = replay !== null || game.solved;
+  const hasEntries = game.values.some((value, index) => !game.isGiven(index) && value !== 0);
+  const activeWrongCells = wrongCells.get(activePuzzle.id);
 
   puzzleTitle.textContent = activePuzzle.title;
   puzzleSource.href = activePuzzle.source;
@@ -172,6 +200,7 @@ function render() {
   solveStatus.classList.toggle('solved', replay === null && game.solved);
   replayButton.disabled = replay === null && game.events.length === 0;
   replayButton.textContent = replay ? 'Stop replay' : 'Replay 10×';
+  checkButton.disabled = replay !== null || game.solved || !hasEntries;
   keypadButtons.forEach((button) => {
     button.disabled = inputDisabled;
   });
@@ -189,16 +218,18 @@ function render() {
     const value = game.values[index];
     const given = game.isGiven(index);
     const selected = !game.solved && index === game.selectedIndex;
+    const wrong = replay === null && !game.solved && activeWrongCells.has(index);
     const description = value === 0 ? 'empty' : `digit ${value}`;
 
     cell.textContent = value === 0 ? '' : String(value);
     cell.classList.toggle('given', given);
     cell.classList.toggle('selected', selected);
+    cell.classList.toggle('wrong', wrong);
     cell.disabled = given || inputDisabled;
     cell.setAttribute('aria-selected', String(selected));
     cell.setAttribute(
       'aria-label',
-      `Row ${rowIndex + 1}, column ${columnIndex + 1}, ${given ? 'given ' : ''}${description}`,
+      `Row ${rowIndex + 1}, column ${columnIndex + 1}, ${given ? 'given ' : ''}${description}${wrong ? ', wrong' : ''}`,
     );
   });
 

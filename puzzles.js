@@ -5,6 +5,7 @@ export const PUZZLES = [
     label: 'Dec 22',
     title: 'December 22, 2025 Medium',
     source: 'https://sudokupad.com/nyt/20251222medium',
+    solution: '683795124725341968194268753431629875568173249279584631956417382842936517317852496',
     puzzle: [
       0, 0, 3, 0, 0, 0, 1, 0, 0,
       0, 0, 0, 0, 0, 0, 0, 0, 8,
@@ -23,6 +24,7 @@ export const PUZZLES = [
     label: 'Dec 21',
     title: 'December 21, 2025 Medium',
     source: 'https://sudokupad.com/nyt/20251221medium',
+    solution: '715682394496317285832459761271538649658794123349261578164873952523946817987125436',
     puzzle: [
       0, 0, 0, 6, 0, 2, 0, 9, 0,
       0, 9, 6, 0, 1, 7, 0, 0, 0,
@@ -41,6 +43,7 @@ export const PUZZLES = [
     label: 'Dec 20',
     title: 'December 20, 2025 Medium',
     source: 'https://sudokupad.com/nyt/20251220medium',
+    solution: '251987436684135729793642158346219587519873264827456913432598671168724395975361842',
     puzzle: [
       0, 5, 0, 0, 0, 7, 0, 0, 0,
       0, 0, 0, 1, 3, 0, 0, 2, 0,
@@ -59,6 +62,7 @@ export const PUZZLES = [
     label: 'Dec 19',
     title: 'December 19, 2025 Medium',
     source: 'https://sudokupad.com/nyt/20251219medium',
+    solution: '513948276968237541427516398874659123259371864631824759392165487785493612146782935',
     puzzle: [
       0, 0, 3, 0, 0, 0, 2, 0, 0,
       9, 6, 0, 0, 3, 0, 0, 0, 1,

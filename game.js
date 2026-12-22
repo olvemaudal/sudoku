@@ -1,4 +1,4 @@
-import { PUZZLES } from './puzzles.js';
+import { PUZZLES } from './puzzles.js?v=20251222-check';
 
 function isValidUnit(unit) {
   return unit.every((value) => Number.isInteger(value) && value >= 1 && value <= 9)
@@ -131,6 +131,22 @@ export class SudokuGame {
     }
 
     return true;
+  }
+
+  findWrongCells(solution) {
+    if (typeof solution !== 'string' || !/^[1-9]{81}$/.test(solution)) {
+      throw new TypeError('Solution must contain 81 digits from 1 to 9.');
+    }
+
+    const wrong = new Set();
+
+    this.values.forEach((value, index) => {
+      if (!this.isGiven(index) && value !== 0 && String(value) !== solution[index]) {
+        wrong.add(index);
+      }
+    });
+
+    return wrong;
   }
 
   applyReplayEvent({ type, cellIndex, digit }) {

@@ -1,18 +1,23 @@
-import { SudokuGame } from './game.js';
+import { SudokuGame } from './game.js?v=20251222-check';
 
 export class ReplayPlayer {
   constructor(game, options = {}) {
     const {
-      now = Date.now,
-      schedule = setTimeout,
-      cancel = clearTimeout,
+      now = () => Date.now(),
+      schedule = (callback, delay) => setTimeout(callback, delay),
+      cancel = (id) => clearTimeout(id),
       speed = 1,
+      minimumFrameMs = 0,
       onEvent = () => {},
       onFinish = () => {},
     } = options;
 
     if (!Number.isFinite(speed) || speed <= 0) {
       throw new TypeError('Speed must be a positive number.');
+    }
+
+    if (!Number.isFinite(minimumFrameMs) || minimumFrameMs < 0) {
+      throw new TypeError('Minimum frame time must be a non-negative number.');
     }
 
     this.sourceGame = game;
@@ -24,6 +29,7 @@ export class ReplayPlayer {
     this.schedule = schedule;
     this.cancel = cancel;
     this.speed = speed;
+    this.minimumFrameMs = minimumFrameMs;
     this.onEvent = onEvent;
     this.onFinish = onFinish;
     this.startedAt = null;
@@ -64,7 +70,7 @@ export class ReplayPlayer {
     const event = this.events[this.index];
     const targetTime = event.time / this.speed;
     const elapsed = this.now() - this.startedAt;
-    const delay = Math.max(0, targetTime - elapsed);
+    const delay = Math.max(this.minimumFrameMs, targetTime - elapsed, 0);
 
     this.timeoutId = this.schedule(() => {
       this.timeoutId = null;
