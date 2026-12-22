@@ -1,35 +1,22 @@
 # Sudoku
-A very simple and personal sudoku app with some special features.
 
-A mobile-first Sudoku trainer with four New York Times Medium puzzles from December 19–22, 2025. The date list above the grid switches puzzles and preserves entries while switching during the session. Given cells are locked, the selected cell is orange, and the keypad enters or clears digits. It intentionally has no candidate numbers, hints, undo, or automatic error marking.
+A personal, mobile-first Sudoku trainer inspired by the New York Times Medium layout.
 
-Fetched givens and solution strings used by **Check** are embedded; SudokuPad’s hint data is not included.
+## Current features
 
-## Solve recording and replay
+- Four embedded New York Times Medium puzzles from December 19–22, 2025, with a newest-first date selector.
+- Basic 9×9 play with locked givens, an orange selected cell, a digit keypad, and clear. No candidate numbers, hints, undo, or automatic wrong-digit highlighting.
+- A per-puzzle clock that starts on page load or when a puzzle is opened, and pauses during puzzle switches and replay.
+- Session recording of selections, entries, and clears with the action, cell, digit, and elapsed time.
+- Full-grid validation: a valid solve stops the clock, marks the board **Solved**, and locks input. An incorrect full grid receives no automatic error marking.
+- **Replay 10×** during or after a solve, with an 80 ms minimum frame interval for visible animation and **Stop replay** to cancel.
+- **Check** to compare entered digits with the embedded solutions and highlight wrong entries in red. Givens and empty cells are ignored.
 
-- The active puzzle’s clock starts when the page loads and when another puzzle is opened. It pauses while another puzzle is active or during replay.
-- Cell selections, digit entries, and clears are recorded in memory with the action, cell, digit, and elapsed time.
-- When the grid becomes full, its rows, columns, and boxes are validated. A valid solve locks input, stops the clock, and marks the puzzle as solved. Full-grid validation itself adds no error marking; editing a full grid checks it again.
-- **Replay 10×** is available after the first recorded action, whether the puzzle is solved or still in progress. It uses 10× timing with an 80 ms minimum frame interval so rapid actions remain visible, then restores the current board and resumes the clock if it was running. **Stop replay** cancels playback.
-- Event logs and replay state are session-only and reset when the page is reloaded.
+Progress, event logs, and check marks are session-only and reset when the page is reloaded.
 
-## Checking digits
+## Run locally
 
-- **Check** compares only user-entered digits with the stored solution and highlights wrong entries in red. Givens and empty cells are ignored.
-- Editing a marked cell clears its red highlight until the next check. Other marks remain until they are edited or Check is pressed again.
-
-## Puzzle sources
-
-Puzzles by New York Times, via SudokuPad:
-
-- [December 22, 2025 Medium](https://sudokupad.com/nyt/20251222medium)
-- [December 21, 2025 Medium](https://sudokupad.com/nyt/20251221medium)
-- [December 20, 2025 Medium](https://sudokupad.com/nyt/20251220medium)
-- [December 19, 2025 Medium](https://sudokupad.com/nyt/20251219medium)
-
-## Run
-
-Serve this directory with a static web server. For example:
+The app is static HTML, CSS, and JavaScript with no runtime packages or build step. Serve this directory with a static web server:
 
 ```sh
 python3 -m http.server 8000 --bind 127.0.0.1
@@ -42,3 +29,24 @@ Open `http://127.0.0.1:8000`.
 ```sh
 npm test
 ```
+
+The tests use Node.js built-ins; no package installation is required.
+
+## Deployment
+
+The app is published with GitHub Pages from `main` at `/` and is available at [**olvemaudal.com/sudoku**](https://olvemaudal.com/sudoku/).
+
+Asset URLs currently use `?v=20251222-check`. Bump the version when changing assets to avoid browser cache issues.
+
+## Puzzle sources
+
+Puzzles and solutions by New York Times, via SudokuPad. SudokuPad’s hint data is not included.
+
+- [December 22, 2025 Medium](https://sudokupad.com/nyt/20251222medium)
+- [December 21, 2025 Medium](https://sudokupad.com/nyt/20251221medium)
+- [December 20, 2025 Medium](https://sudokupad.com/nyt/20251220medium)
+- [December 19, 2025 Medium](https://sudokupad.com/nyt/20251219medium)
+
+## Handover
+
+See [`handover.md`](handover.md) for the architecture, state model, verification notes, deployment details, known limitations, and possible next steps.
