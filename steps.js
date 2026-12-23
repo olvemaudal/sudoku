@@ -1,4 +1,4 @@
-import { SudokuGame } from './game.js?v=20251222-step-controls';
+import { SudokuGame } from './game.js?v=20251222-restart';
 
 export class StepPlayer {
   constructor(game) {

@@ -1,6 +1,6 @@
-import { PUZZLES } from './puzzles.js?v=20251222-step-controls';
-import { formatTime, SudokuGame } from './game.js?v=20251222-step-controls';
-import { StepPlayer } from './steps.js?v=20251222-step-controls';
+import { PUZZLES } from './puzzles.js?v=20251222-restart';
+import { formatTime, SudokuGame } from './game.js?v=20251222-restart';
+import { StepPlayer } from './steps.js?v=20251222-restart';
 
 const STEP_INTERVAL_MS = 1000;
 const board = document.querySelector('#board');
@@ -21,6 +21,7 @@ const stepForwardButton = document.querySelector('#step-forward');
 const stepEndButton = document.querySelector('#step-end');
 const stepDetail = document.querySelector('#step-detail');
 const checkButton = document.querySelector('#check-button');
+const restartButton = document.querySelector('#restart-button');
 const games = new Map(PUZZLES.map((puzzle) => [puzzle.id, new SudokuGame(puzzle.puzzle)]));
 const wrongCells = new Map(PUZZLES.map((puzzle) => [puzzle.id, new Set()]));
 const puzzleButtons = new Map();
@@ -162,6 +163,15 @@ checkButton.addEventListener('click', () => {
   }
 
   wrongCells.set(activePuzzle.id, game.findWrongCells(activePuzzle.solution));
+  render();
+});
+restartButton.addEventListener('click', () => {
+  if (stepPlayer) {
+    return;
+  }
+
+  game.restart();
+  wrongCells.get(activePuzzle.id).clear();
   render();
 });
 
@@ -311,6 +321,7 @@ function render() {
   stepsButton.disabled = !stepping && !hasDigitEvents();
   stepPanel.hidden = !stepping;
   checkButton.disabled = stepping || game.solved || !hasEntries;
+  restartButton.disabled = stepping;
   renderStepDetail();
   keypadButtons.forEach((button) => {
     button.disabled = inputDisabled;

@@ -8,8 +8,8 @@ const appScript = readFileSync(new URL('../app.js', import.meta.url), 'utf8');
 
 test('the page is mobile-ready and loads versioned app assets', () => {
   assert.match(html, /name="viewport"/);
-  assert.match(html, /href="styles\.css\?v=20251222-step-controls"/);
-  assert.match(html, /type="module" src="app\.js\?v=20251222-step-controls"/);
+  assert.match(html, /href="styles\.css\?v=20251222-restart"/);
+  assert.match(html, /type="module" src="app\.js\?v=20251222-restart"/);
 });
 
 test('the puzzle list and source appear above the board', () => {
@@ -76,6 +76,15 @@ test('the check button follows the keypad and wrong digits have red styling', ()
   assert.match(css, /\.check-button/);
   assert.match(css, /\.cell\.wrong/);
   assert.match(css, /#ffcdd2/i);
+});
+
+test('restart is explicit and date switching keeps independent game state', () => {
+  assert.match(html, /id="restart-button"[^>]*>Restart<\/button>/);
+  assert.match(appScript, /const games = new Map/);
+  assert.match(appScript, /game\.restart\(\);\n  wrongCells\.get\(activePuzzle\.id\)\.clear\(\);/);
+  assert.match(appScript, /restartButton\.disabled = stepping;/);
+  assert.match(css, /\.game-actions/);
+  assert.match(css, /\.restart-button/);
 });
 
 test('the keypad contains digits one through nine and one clear action', () => {

@@ -16,8 +16,9 @@ This is a personal, portrait-first Sudoku trainer inspired by the New York Times
 3. Optionally press **Check** to highlight wrong user-entered digits in red.
 4. Press **Replay** after at least one digit entry. Use **Beginning**, **Back**, **Play**, **Forward**, and **End** to review the solve. The main button becomes **Live** to return to the current game.
 5. Complete the grid correctly to stop the clock, mark the board **Solved**, and lock further input.
+6. Press **Restart** only when you want to clear the active puzzle and begin again with a fresh clock.
 
-Switching dates preserves each puzzle’s entries, timer, event log, and check marks for the current page session.
+Switching dates preserves each puzzle’s entries, timer, event log, and check marks for the current page session. It does not reset the board; only **Restart** or a page reload does.
 
 ## Implemented behavior
 
@@ -26,6 +27,8 @@ Switching dates preserves each puzzle’s entries, timer, event log, and check m
 - Four puzzles are shown newest first: December 22, 21, 20, and 19, 2025.
 - Given cells are gray and locked. Editable cells are white, and the selected cell is orange.
 - The keypad enters digits 1–9 and clears with `×`. Keyboard digits, Backspace, Delete, and 0 are also supported.
+- Each date has an independent `SudokuGame` and wrong-cell set. Switching dates pauses the previous clock and resumes the selected puzzle without clearing its state.
+- **Restart** restores the active puzzle’s original givens, selects its first editable cell, clears its entries, events, solved state, and check marks, and immediately starts a fresh clock. Other dates are unchanged. Restart is disabled during step review.
 - There are no candidate numbers, candidate mode, hints, or undo.
 
 ### Timing and event recording
@@ -66,12 +69,12 @@ Switching dates preserves each puzzle’s entries, timer, event log, and check m
 
 | File | Responsibility |
 | --- | --- |
-| `index.html` | Page layout, puzzle picker, inline clock/delta, status, Replay/Live button, five step controls, board, keypad, and Check button |
+| `index.html` | Page layout, puzzle picker, inline clock/delta, status, Replay/Live button, five step controls, board, keypad, Check, and Restart |
 | `styles.css` | Portrait layout, grid, colors, selected/solved/wrong states, inline delta, and control styling |
 | `puzzles.js` | Puzzle metadata, givens, solution strings, and SudokuPad source links |
-| `game.js` | Game state, timer, event log, input rules, solve validation, and wrong-digit detection |
+| `game.js` | Game state, timer, event log, input rules, explicit restart, solve validation, and wrong-digit detection |
 | `steps.js` | Digit-position reconstruction, Beginning/End/Back/Forward navigation, and absolute/delta timing |
-| `app.js` | DOM rendering, puzzle switching, input wiring, timer display, Check, step review, and 1-second Play integration |
+| `app.js` | DOM rendering, non-destructive puzzle switching, input wiring, timer display, Check, Restart, step review, and 1-second Play integration |
 | `test/` | Node.js tests for game logic, step navigation, puzzle data, and static controls |
 | `README.md` | Short usage and feature overview |
 | `handover.md` | This document |
@@ -94,7 +97,7 @@ Run the test suite:
 npm test
 ```
 
-At handover, all **28 tests** pass. They cover puzzle uniqueness, embedded solutions, input rules, timers, event recording, correct and incorrect full grids, wrong-digit detection, Beginning/End/Back/Forward reconstruction, timing deltas, trailing clears, the 1-second Play interval, inline delta placement, and static controls.
+At handover, all **30 tests** pass. They cover puzzle uniqueness, embedded solutions, input rules, independent puzzle state, explicit restart, timers, event recording, correct and incorrect full grids, wrong-digit detection, Beginning/End/Back/Forward reconstruction, timing deltas, trailing clears, the 1-second Play interval, inline delta placement, and static controls.
 
 Additional checks used during development:
 
@@ -114,7 +117,7 @@ A loopback static-server smoke test is also used to verify that the HTML, CSS, a
 - The custom domain is `olvemaudal.com`; GitHub supplies the project path `/sudoku/`.
 - DNS already points to GitHub Pages, so routine app updates do not require DNS changes.
 - Pushing to `main` triggers Pages deployment.
-- Asset URLs currently use `?v=20251222-step-controls`. Bump this version for future asset changes because GitHub Pages responses use a 10-minute cache lifetime.
+- Asset URLs currently use `?v=20251222-restart`. Bump this version for future asset changes because GitHub Pages responses use a 10-minute cache lifetime.
 - The HTML itself can still be cached; a hard refresh may be needed immediately after a deployment.
 - During an earlier verification, the Pages build-history API lagged behind the live deployment. The remote commit and live versioned assets were verified directly.
 

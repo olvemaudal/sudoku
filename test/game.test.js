@@ -165,8 +165,37 @@ test('entries in one puzzle do not change another puzzle', () => {
   const second = new SudokuGame(PUZZLES[1].puzzle);
 
   first.enter(4);
+  second.enter(8);
   assert.equal(first.values[0], 4);
-  assert.equal(second.values[0], 0);
+  assert.equal(second.values[0], 8);
+});
+
+test('restart resets only the active game and starts a fresh clock', () => {
+  const { puzzle, solution } = createSingleCellPuzzle();
+  const clock = createFakeClock(1000);
+  const game = new SudokuGame(puzzle, clock.now);
+  const other = new SudokuGame(PUZZLES[0].puzzle, clock.now);
+
+  game.start();
+  other.enter(4);
+  clock.advance(750);
+  game.enter(solution[0]);
+  assert.equal(game.solved, true);
+
+  clock.advance(500);
+  game.restart();
+
+  assert.deepEqual(game.values, puzzle);
+  assert.equal(game.selectedIndex, 0);
+  assert.equal(game.solved, false);
+  assert.deepEqual(game.events, []);
+  assert.equal(game.getElapsedMs(), 0);
+  assert.equal(other.values[0], 4);
+
+  clock.advance(250);
+  assert.equal(game.getElapsedMs(), 250);
+  assert.equal(game.enter(solution[0]), true);
+  assert.equal(game.solved, true);
 });
 
 test('invalid puzzles are rejected', () => {

@@ -344,25 +344,42 @@ button {
   cursor: default;
 }
 
-.check-button {
+.game-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.check-button,
+.restart-button {
   width: 100%;
   min-height: 2.75rem;
-  margin-top: 0.75rem;
   border: 1px solid #111111;
   border-radius: 4px;
-  background: #111111;
-  color: #ffffff;
   font-weight: 700;
   cursor: pointer;
   touch-action: manipulation;
 }
 
-.check-button:focus-visible {
+.check-button {
+  background: #111111;
+  color: #ffffff;
+}
+
+.restart-button {
+  background: #ffffff;
+  color: #111111;
+}
+
+.check-button:focus-visible,
+.restart-button:focus-visible {
   outline: 3px solid #111111;
   outline-offset: 2px;
 }
 
-.check-button:disabled {
+.check-button:disabled,
+.restart-button:disabled {
   opacity: 0.45;
   cursor: default;
 }

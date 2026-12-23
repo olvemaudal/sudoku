@@ -1,4 +1,4 @@
-import { PUZZLES } from './puzzles.js?v=20251222-step-controls';
+import { PUZZLES } from './puzzles.js?v=20251222-restart';
 
 function isValidUnit(unit) {
   return unit.every((value) => Number.isInteger(value) && value >= 1 && value <= 9)
@@ -40,6 +40,21 @@ export class SudokuGame {
     if (this.selectedIndex === -1) {
       this.selectedIndex = null;
     }
+  }
+
+  restart() {
+    this.values = [...this.puzzle];
+    this.selectedIndex = this.values.findIndex((value) => value === 0);
+
+    if (this.selectedIndex === -1) {
+      this.selectedIndex = null;
+    }
+
+    this.elapsedMs = 0;
+    this.startedAt = null;
+    this.solved = false;
+    this.events = [];
+    this.start();
   }
 
   getElapsedMs() {

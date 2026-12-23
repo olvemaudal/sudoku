@@ -14,6 +14,7 @@ A personal, mobile-first Sudoku trainer inspired by the New York Times Medium la
 - The clock shows each digit’s absolute time, with the delta since the previous digit displayed inline beside it. The first delta is measured from start.
 - The main button becomes **Live** during review to restore the current board and resume the clock if it was running.
 - **Check** to compare entered digits with the embedded solutions and highlight wrong entries in red. Givens and empty cells are ignored.
+- Switching dates preserves each puzzle’s board, clock, event log, and check marks. **Restart** explicitly resets only the active puzzle and starts a fresh clock.
 
 Selections and clears are used to reconstruct each digit position but are not separate steps. Progress, event logs, step position, and check marks are session-only and reset when the page is reloaded.
 
@@ -39,7 +40,7 @@ The tests use Node.js built-ins; no package installation is required.
 
 The app is published with GitHub Pages from `main` at `/` and is available at [**olvemaudal.com/sudoku**](https://olvemaudal.com/sudoku/).
 
-Asset URLs currently use `?v=20251222-step-controls`. Bump the version when changing assets to avoid browser cache issues.
+Asset URLs currently use `?v=20251222-restart`. Bump the version when changing assets to avoid browser cache issues.
 
 ## Puzzle sources
 
