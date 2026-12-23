@@ -1,4 +1,4 @@
-import { SudokuGame } from './game.js?v=20251222-steps';
+import { SudokuGame } from './game.js?v=20251222-step-controls';
 
 export class StepPlayer {
   constructor(game) {
@@ -8,7 +8,7 @@ export class StepPlayer {
       .map((event, index) => event.type === 'enter' ? index : -1)
       .filter((index) => index >= 0);
     this.game = new SudokuGame(game.puzzle);
-    this.index = this.stepIndices.length;
+    this.index = 0;
     this.rebuild();
   }
 
@@ -35,6 +35,26 @@ export class StepPlayer {
 
     const previousTime = this.index === 1 ? 0 : this.events[this.stepIndices[this.index - 2]].time;
     return Math.max(0, this.currentEvent.time - previousTime);
+  }
+
+  beginning() {
+    if (this.index === 0) {
+      return false;
+    }
+
+    this.index = 0;
+    this.rebuild();
+    return true;
+  }
+
+  end() {
+    if (this.index >= this.total) {
+      return false;
+    }
+
+    this.index = this.total;
+    this.rebuild();
+    return true;
   }
 
   back() {

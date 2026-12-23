@@ -31,19 +31,29 @@ function createDigitGame() {
   return { game, clock };
 }
 
-test('back and forward reconstruct digit positions with timing deltas', () => {
+test('beginning, end, back, and forward reconstruct digit positions with deltas', () => {
   const { game } = createDigitGame();
   const sourceValues = [...game.values];
   const sourceEvents = game.events.map((event) => ({ ...event }));
   const player = new StepPlayer(game);
 
   assert.equal(player.total, 3);
+  assert.equal(player.position, 0);
+  assert.equal(player.currentEvent, null);
+  assert.equal(player.game.values.every((value) => value === 0), true);
+  assert.equal(player.elapsedMs, 0);
+  assert.equal(player.deltaMs, 0);
+  assert.equal(player.back(), false);
+  assert.equal(player.beginning(), false);
+
+  assert.equal(player.end(), true);
   assert.equal(player.position, 3);
   assert.equal(player.currentEvent.digit, 7);
   assert.equal(player.game.values[0], 7);
   assert.equal(player.game.values[1], 0);
   assert.equal(player.elapsedMs, 2000);
   assert.equal(player.deltaMs, 500);
+  assert.equal(player.end(), false);
 
   assert.equal(player.back(), true);
   assert.equal(player.position, 2);
@@ -68,6 +78,7 @@ test('back and forward reconstruct digit positions with timing deltas', () => {
   assert.equal(player.elapsedMs, 0);
   assert.equal(player.deltaMs, 0);
   assert.equal(player.back(), false);
+  assert.equal(player.beginning(), false);
 
   assert.equal(player.forward(), true);
   assert.equal(player.position, 1);
@@ -81,6 +92,12 @@ test('back and forward reconstruct digit positions with timing deltas', () => {
   assert.equal(player.game.values[1], 0);
   assert.equal(player.forward(), false);
 
+  assert.equal(player.beginning(), true);
+  assert.equal(player.position, 0);
+  assert.equal(player.game.values.every((value) => value === 0), true);
+  assert.equal(player.end(), true);
+  assert.equal(player.position, 3);
+
   assert.deepEqual(game.values, sourceValues);
   assert.deepEqual(game.events, sourceEvents);
 });
@@ -91,6 +108,8 @@ test('digit steps exclude later clears while the source game keeps them', () => 
   clock.advance(250);
 
   const player = new StepPlayer(game);
+  assert.equal(player.position, 0);
+  assert.equal(player.end(), true);
 
   assert.equal(player.total, 3);
   assert.equal(player.position, 3);
@@ -114,6 +133,8 @@ test('selection and solved events do not create extra digit steps', () => {
   game.enter(solution[0]);
 
   const player = new StepPlayer(game);
+  assert.equal(player.position, 0);
+  assert.equal(player.end(), true);
 
   assert.equal(player.total, 1);
   assert.equal(player.position, 1);
@@ -142,4 +163,6 @@ test('a game without digit entries has no steps', () => {
   assert.equal(player.deltaMs, 0);
   assert.equal(player.back(), false);
   assert.equal(player.forward(), false);
+  assert.equal(player.beginning(), false);
+  assert.equal(player.end(), false);
 });

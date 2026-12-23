@@ -8,8 +8,8 @@ const appScript = readFileSync(new URL('../app.js', import.meta.url), 'utf8');
 
 test('the page is mobile-ready and loads versioned app assets', () => {
   assert.match(html, /name="viewport"/);
-  assert.match(html, /href="styles\.css\?v=20251222-steps"/);
-  assert.match(html, /type="module" src="app\.js\?v=20251222-steps"/);
+  assert.match(html, /href="styles\.css\?v=20251222-step-controls"/);
+  assert.match(html, /type="module" src="app\.js\?v=20251222-step-controls"/);
 });
 
 test('the puzzle list and source appear above the board', () => {
@@ -37,18 +37,36 @@ test('the clock, status, and step controls appear above the board', () => {
   assert.ok(boardIndex > panelIndex);
 });
 
-test('the active clock starts on load and manual step controls replace timed replay', () => {
+test('Replay starts at the beginning and Play advances at one second per step', () => {
   assert.match(appScript, /let game = games\.get\(activePuzzle\.id\);\ngame\.start\(\);/);
   assert.match(appScript, /new StepPlayer/);
+  assert.match(appScript, /STEP_INTERVAL_MS = 1000/);
   assert.match(appScript, /deltaMs/);
   assert.match(appScript, /since previous digit/);
   assert.doesNotMatch(appScript, /ReplayPlayer|speed: 10|minimumFrameMs/);
-  assert.match(html, /id="steps-button"[^>]*disabled>Steps<\/button>/);
-  assert.match(html, /id="step-back"/);
-  assert.match(html, /id="step-forward"/);
-  assert.match(html, /id="step-live"/);
+  assert.match(html, /id="steps-button"[^>]*disabled>Replay<\/button>/);
+  assert.doesNotMatch(html, /id="steps-button"[^>]*hidden/);
+  assert.doesNotMatch(html, /step-live|Replay 10×/);
+
+  const controls = [...html.matchAll(/<button id="step-(beginning|back|play|forward|end)"/g)]
+    .map((match) => match[1]);
+  assert.deepEqual(controls, ['beginning', 'back', 'play', 'forward', 'end']);
   assert.match(html, /id="step-detail"/);
-  assert.doesNotMatch(html, /replay-button|Replay 10×/);
+});
+
+test('the delta is inline with the clock instead of standalone', () => {
+  const timeIndex = html.indexOf('class="time-display"');
+  const clockIndex = html.indexOf('id="clock"');
+  const deltaIndex = html.indexOf('id="step-delta"');
+  const statusIndex = html.indexOf('id="solve-status"');
+
+  assert.ok(timeIndex >= 0);
+  assert.ok(clockIndex > timeIndex);
+  assert.ok(deltaIndex > clockIndex);
+  assert.ok(deltaIndex < statusIndex);
+  assert.match(appScript, /stepDelta\.textContent/);
+  assert.match(css, /\.time-display/);
+  assert.match(css, /\.step-delta/);
 });
 
 test('the check button follows the keypad and wrong digits have red styling', () => {
@@ -78,12 +96,12 @@ test('the layout includes the puzzle list, game status, step controls, grid, and
   assert.match(css, /\.steps-button/);
   assert.match(css, /\.step-panel/);
   assert.match(css, /\.step-detail/);
+  assert.match(css, /grid-template-columns:\s*repeat\(5,/);
   assert.doesNotMatch(css, /\.replay-button/);
   assert.match(css, /\.board\.solved/);
   assert.match(css, /transition: background-color 80ms linear/);
   assert.match(css, /aspect-ratio:\s*1/);
   assert.match(css, /grid-template-columns:\s*repeat\(9,/);
-  assert.match(css, /grid-template-columns:\s*repeat\(5,/);
   assert.match(css, /\.cell\.given/);
   assert.match(css, /\.cell\.selected/);
   assert.match(css, /#ffa500/i);

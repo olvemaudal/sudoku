@@ -1,4 +1,4 @@
-import { PUZZLES } from './puzzles.js?v=20251222-steps';
+import { PUZZLES } from './puzzles.js?v=20251222-step-controls';
 
 function isValidUnit(unit) {
   return unit.every((value) => Number.isInteger(value) && value >= 1 && value <= 9)

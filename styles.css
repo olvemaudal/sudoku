@@ -102,11 +102,24 @@ button {
   margin-bottom: 0.75rem;
 }
 
-.clock {
+.time-display {
+  display: flex;
+  align-items: baseline;
   justify-self: start;
+  gap: 0.35rem;
   min-width: 4rem;
+}
+
+.clock {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
+}
+
+.step-delta {
+  color: #555555;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .solve-status {
@@ -155,20 +168,21 @@ button {
 
 .step-controls {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.4rem;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.3rem;
 }
 
 .step-button {
   min-height: 2.75rem;
-  padding: 0.35rem 0.5rem;
+  padding: 0.35rem 0.15rem;
   border: 1px solid #818181;
   border-radius: 4px;
   background: #ffffff;
   color: #111111;
-  font-size: 0.8rem;
+  font-size: clamp(0.65rem, 2.6vw, 0.8rem);
   font-weight: 700;
-  white-space: nowrap;
+  line-height: 1.1;
+  white-space: normal;
   cursor: pointer;
   touch-action: manipulation;
 }

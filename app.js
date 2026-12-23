@@ -1,7 +1,8 @@
-import { PUZZLES } from './puzzles.js?v=20251222-steps';
-import { formatTime, SudokuGame } from './game.js?v=20251222-steps';
-import { StepPlayer } from './steps.js?v=20251222-steps';
+import { PUZZLES } from './puzzles.js?v=20251222-step-controls';
+import { formatTime, SudokuGame } from './game.js?v=20251222-step-controls';
+import { StepPlayer } from './steps.js?v=20251222-step-controls';
 
+const STEP_INTERVAL_MS = 1000;
 const board = document.querySelector('#board');
 const keypad = document.querySelector('#keypad');
 const keypadButtons = [...keypad.querySelectorAll('button')];
@@ -9,12 +10,15 @@ const puzzleTitle = document.querySelector('#puzzle-title');
 const puzzleList = document.querySelector('#puzzle-list');
 const puzzleSource = document.querySelector('#puzzle-source');
 const clock = document.querySelector('#clock');
+const stepDelta = document.querySelector('#step-delta');
 const solveStatus = document.querySelector('#solve-status');
 const stepsButton = document.querySelector('#steps-button');
 const stepPanel = document.querySelector('#step-panel');
+const stepBeginningButton = document.querySelector('#step-beginning');
 const stepBackButton = document.querySelector('#step-back');
+const stepPlayButton = document.querySelector('#step-play');
 const stepForwardButton = document.querySelector('#step-forward');
-const stepLiveButton = document.querySelector('#step-live');
+const stepEndButton = document.querySelector('#step-end');
 const stepDetail = document.querySelector('#step-detail');
 const checkButton = document.querySelector('#check-button');
 const games = new Map(PUZZLES.map((puzzle) => [puzzle.id, new SudokuGame(puzzle.puzzle)]));
@@ -25,6 +29,7 @@ let game = games.get(activePuzzle.id);
 game.start();
 let stepPlayer = null;
 let resumeAfterSteps = false;
+let playInterval = null;
 const cells = [];
 let row;
 
@@ -139,18 +144,18 @@ document.addEventListener('keydown', (event) => {
   }
 });
 
-stepsButton.addEventListener('click', enterSteps);
-stepBackButton.addEventListener('click', () => {
-  if (stepPlayer?.back()) {
-    render();
+stepsButton.addEventListener('click', () => {
+  if (stepPlayer) {
+    exitSteps();
+  } else {
+    enterSteps();
   }
 });
-stepForwardButton.addEventListener('click', () => {
-  if (stepPlayer?.forward()) {
-    render();
-  }
-});
-stepLiveButton.addEventListener('click', exitSteps);
+stepBeginningButton.addEventListener('click', () => manualStep((player) => player.beginning()));
+stepBackButton.addEventListener('click', () => manualStep((player) => player.back()));
+stepPlayButton.addEventListener('click', togglePlayback);
+stepForwardButton.addEventListener('click', () => manualStep((player) => player.forward()));
+stepEndButton.addEventListener('click', () => manualStep((player) => player.end()));
 checkButton.addEventListener('click', () => {
   if (stepPlayer || game.solved) {
     return;
@@ -168,11 +173,73 @@ function hasDigitEvents() {
   return game.events.some((event) => event.type === 'enter');
 }
 
+function stopPlayback() {
+  if (playInterval !== null) {
+    clearInterval(playInterval);
+    playInterval = null;
+  }
+}
+
+function manualStep(action) {
+  if (!stepPlayer) {
+    return;
+  }
+
+  stopPlayback();
+  action(stepPlayer);
+  render();
+}
+
+function togglePlayback() {
+  if (!stepPlayer) {
+    return;
+  }
+
+  if (playInterval !== null) {
+    stopPlayback();
+    render();
+    return;
+  }
+
+  startPlayback();
+}
+
+function startPlayback() {
+  if (!stepPlayer || playInterval !== null) {
+    return;
+  }
+
+  if (stepPlayer.position >= stepPlayer.total) {
+    stepPlayer.beginning();
+  }
+
+  playInterval = setInterval(() => {
+    if (!stepPlayer) {
+      stopPlayback();
+      return;
+    }
+
+    if (!stepPlayer.forward()) {
+      stopPlayback();
+      render();
+      return;
+    }
+
+    if (stepPlayer.position >= stepPlayer.total) {
+      stopPlayback();
+    }
+
+    render();
+  }, STEP_INTERVAL_MS);
+  render();
+}
+
 function enterSteps() {
   if (stepPlayer || !hasDigitEvents()) {
     return;
   }
 
+  stopPlayback();
   resumeAfterSteps = game.startedAt !== null && !game.solved;
   game.pause();
   const player = new StepPlayer(game);
@@ -186,6 +253,7 @@ function exitSteps() {
     return;
   }
 
+  stopPlayback();
   game = stepPlayer.sourceGame;
   stepPlayer = null;
 
@@ -200,6 +268,7 @@ function exitSteps() {
 function updateClock() {
   const elapsed = stepPlayer ? stepPlayer.elapsedMs : game.getElapsedMs();
   clock.textContent = formatTime(elapsed);
+  stepDelta.textContent = stepPlayer?.currentEvent ? ` (+${formatTime(stepPlayer.deltaMs)})` : '';
 }
 
 function renderStepDetail() {
@@ -208,8 +277,12 @@ function renderStepDetail() {
     return;
   }
 
+  stepBeginningButton.disabled = stepPlayer.position === 0;
   stepBackButton.disabled = stepPlayer.position === 0;
   stepForwardButton.disabled = stepPlayer.position === stepPlayer.total;
+  stepEndButton.disabled = stepPlayer.position === stepPlayer.total;
+  stepPlayButton.disabled = stepPlayer.total === 0;
+  stepPlayButton.textContent = playInterval === null ? 'Play' : 'Pause';
   const event = stepPlayer.currentEvent;
 
   if (!event) {
@@ -218,7 +291,7 @@ function renderStepDetail() {
   }
 
   const deltaLabel = stepPlayer.position === 1 ? 'since start' : 'since previous digit';
-  stepDetail.textContent = `Digit ${event.digit} · Δ +${formatTime(stepPlayer.deltaMs)} ${deltaLabel}`;
+  stepDetail.textContent = `Digit ${event.digit} · ${deltaLabel}`;
 }
 
 function render() {
@@ -234,7 +307,7 @@ function render() {
   board.classList.toggle('solved', !stepping && game.solved);
   solveStatus.textContent = stepping ? `Step ${stepPlayer.position} / ${stepPlayer.total}` : game.solved ? 'Solved' : '';
   solveStatus.classList.toggle('solved', !stepping && game.solved);
-  stepsButton.hidden = stepping;
+  stepsButton.textContent = stepping ? 'Live' : 'Replay';
   stepsButton.disabled = !stepping && !hasDigitEvents();
   stepPanel.hidden = !stepping;
   checkButton.disabled = stepping || game.solved || !hasEntries;

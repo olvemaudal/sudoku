@@ -9,8 +9,10 @@ A personal, mobile-first Sudoku trainer inspired by the New York Times Medium la
 - A per-puzzle clock that starts on page load or when a puzzle is opened, and pauses during puzzle switches and step review.
 - Session recording of selections, entries, and clears with the action, cell, digit, and elapsed time.
 - Full-grid validation: a valid solve stops the clock, marks the board **Solved**, and locks input. An incorrect full grid receives no automatic error marking.
-- **Steps** for manual review: **Back** and **Forward** move through digit entries, the clock shows each digit’s absolute time, and the detail line shows the delta since the previous digit. The first delta is measured from start.
-- **Live** to leave step review, restore the current board, and resume the clock if it was running.
+- **Replay** starts at the beginning and provides **Beginning**, **Back**, **Play**, **Forward**, and **End** controls.
+- **Play/Pause** advances one digit per second; pressing Play at the end restarts from the beginning. Manual navigation pauses automatic playback.
+- The clock shows each digit’s absolute time, with the delta since the previous digit displayed inline beside it. The first delta is measured from start.
+- The main button becomes **Live** during review to restore the current board and resume the clock if it was running.
 - **Check** to compare entered digits with the embedded solutions and highlight wrong entries in red. Givens and empty cells are ignored.
 
 Selections and clears are used to reconstruct each digit position but are not separate steps. Progress, event logs, step position, and check marks are session-only and reset when the page is reloaded.
@@ -37,7 +39,7 @@ The tests use Node.js built-ins; no package installation is required.
 
 The app is published with GitHub Pages from `main` at `/` and is available at [**olvemaudal.com/sudoku**](https://olvemaudal.com/sudoku/).
 
-Asset URLs currently use `?v=20251222-steps`. Bump the version when changing assets to avoid browser cache issues.
+Asset URLs currently use `?v=20251222-step-controls`. Bump the version when changing assets to avoid browser cache issues.
 
 ## Puzzle sources
 

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#ffffff">
     <title>Personal Sudoku</title>
-    <link rel="stylesheet" href="styles.css?v=20251222-steps">
+    <link rel="stylesheet" href="styles.css?v=20251222-step-controls">
   </head>
   <body>
     <main class="app">
@@ -16,15 +16,20 @@
         <a id="puzzle-source" class="puzzle-source" target="_blank" rel="noreferrer">NYT via SudokuPad</a>
       </section>
       <div class="game-meta">
-        <span id="clock" class="clock" aria-label="Elapsed time">00:00</span>
+        <div class="time-display">
+          <span id="clock" class="clock" aria-label="Elapsed time">00:00</span>
+          <span id="step-delta" class="step-delta"></span>
+        </div>
         <span id="solve-status" class="solve-status" aria-live="polite"></span>
-        <button id="steps-button" class="steps-button" type="button" disabled>Steps</button>
+        <button id="steps-button" class="steps-button" type="button" disabled>Replay</button>
       </div>
       <div id="step-panel" class="step-panel" hidden>
         <div class="step-controls">
-          <button id="step-back" class="step-button" type="button">← Back</button>
-          <button id="step-forward" class="step-button" type="button">Forward →</button>
-          <button id="step-live" class="step-button" type="button">Live</button>
+          <button id="step-beginning" class="step-button" type="button">Beginning</button>
+          <button id="step-back" class="step-button" type="button">Back</button>
+          <button id="step-play" class="step-button" type="button">Play</button>
+          <button id="step-forward" class="step-button" type="button">Forward</button>
+          <button id="step-end" class="step-button" type="button">End</button>
         </div>
         <div id="step-detail" class="step-detail" aria-live="polite"></div>
       </div>
@@ -43,6 +48,6 @@
       </div>
       <button id="check-button" class="check-button" type="button" disabled>Check</button>
     </main>
-    <script type="module" src="app.js?v=20251222-steps"></script>
+    <script type="module" src="app.js?v=20251222-step-controls"></script>
   </body>
 </html>
