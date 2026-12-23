@@ -123,7 +123,7 @@ button {
   color: #2e7d32;
 }
 
-.replay-button {
+.steps-button {
   justify-self: end;
   min-height: 2.75rem;
   padding: 0.35rem 0.65rem;
@@ -138,14 +138,57 @@ button {
   touch-action: manipulation;
 }
 
-.replay-button:focus-visible {
+.steps-button:focus-visible {
   outline: 3px solid #111111;
   outline-offset: 2px;
 }
 
-.replay-button:disabled {
+.steps-button:disabled {
   opacity: 0.45;
   cursor: default;
+}
+
+.step-panel {
+  margin: -0.25rem 0 0.75rem;
+  text-align: center;
+}
+
+.step-controls {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+
+.step-button {
+  min-height: 2.75rem;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid #818181;
+  border-radius: 4px;
+  background: #ffffff;
+  color: #111111;
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.step-button:focus-visible {
+  outline: 3px solid #111111;
+  outline-offset: 2px;
+}
+
+.step-button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.step-detail {
+  min-height: 1.2rem;
+  margin-top: 0.45rem;
+  color: #555555;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .board {

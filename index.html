@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#ffffff">
     <title>Personal Sudoku</title>
-    <link rel="stylesheet" href="styles.css?v=20251222-check">
+    <link rel="stylesheet" href="styles.css?v=20251222-steps">
   </head>
   <body>
     <main class="app">
@@ -18,7 +18,15 @@
       <div class="game-meta">
         <span id="clock" class="clock" aria-label="Elapsed time">00:00</span>
         <span id="solve-status" class="solve-status" aria-live="polite"></span>
-        <button id="replay-button" class="replay-button" type="button" disabled>Replay 10×</button>
+        <button id="steps-button" class="steps-button" type="button" disabled>Steps</button>
+      </div>
+      <div id="step-panel" class="step-panel" hidden>
+        <div class="step-controls">
+          <button id="step-back" class="step-button" type="button">← Back</button>
+          <button id="step-forward" class="step-button" type="button">Forward →</button>
+          <button id="step-live" class="step-button" type="button">Live</button>
+        </div>
+        <div id="step-detail" class="step-detail" aria-live="polite"></div>
       </div>
       <div id="board" class="board" role="grid" aria-label="Sudoku board"></div>
       <div id="keypad" class="keypad" role="group" aria-label="Number pad">
@@ -35,6 +43,6 @@
       </div>
       <button id="check-button" class="check-button" type="button" disabled>Check</button>
     </main>
-    <script type="module" src="app.js?v=20251222-check"></script>
+    <script type="module" src="app.js?v=20251222-steps"></script>
   </body>
 </html>

@@ -1,6 +1,6 @@
-import { PUZZLES } from './puzzles.js?v=20251222-check';
-import { formatTime, SudokuGame } from './game.js?v=20251222-check';
-import { ReplayPlayer } from './replay.js?v=20251222-check';
+import { PUZZLES } from './puzzles.js?v=20251222-steps';
+import { formatTime, SudokuGame } from './game.js?v=20251222-steps';
+import { StepPlayer } from './steps.js?v=20251222-steps';
 
 const board = document.querySelector('#board');
 const keypad = document.querySelector('#keypad');
@@ -10,7 +10,12 @@ const puzzleList = document.querySelector('#puzzle-list');
 const puzzleSource = document.querySelector('#puzzle-source');
 const clock = document.querySelector('#clock');
 const solveStatus = document.querySelector('#solve-status');
-const replayButton = document.querySelector('#replay-button');
+const stepsButton = document.querySelector('#steps-button');
+const stepPanel = document.querySelector('#step-panel');
+const stepBackButton = document.querySelector('#step-back');
+const stepForwardButton = document.querySelector('#step-forward');
+const stepLiveButton = document.querySelector('#step-live');
+const stepDetail = document.querySelector('#step-detail');
 const checkButton = document.querySelector('#check-button');
 const games = new Map(PUZZLES.map((puzzle) => [puzzle.id, new SudokuGame(puzzle.puzzle)]));
 const wrongCells = new Map(PUZZLES.map((puzzle) => [puzzle.id, new Set()]));
@@ -18,7 +23,8 @@ const puzzleButtons = new Map();
 let activePuzzle = PUZZLES[0];
 let game = games.get(activePuzzle.id);
 game.start();
-let replay = null;
+let stepPlayer = null;
+let resumeAfterSteps = false;
 const cells = [];
 let row;
 
@@ -31,7 +37,7 @@ for (const puzzle of PUZZLES) {
   button.title = puzzle.title;
   button.dataset.puzzleId = puzzle.id;
   button.addEventListener('click', () => {
-    if (replay) {
+    if (stepPlayer) {
       return;
     }
 
@@ -72,7 +78,7 @@ for (let index = 0; index < 81; index += 1) {
   }
 
   cell.addEventListener('click', () => {
-    if (replay) {
+    if (stepPlayer) {
       return;
     }
 
@@ -85,7 +91,7 @@ for (let index = 0; index < 81; index += 1) {
 }
 
 keypad.addEventListener('click', (event) => {
-  if (replay) {
+  if (stepPlayer) {
     return;
   }
 
@@ -109,7 +115,7 @@ keypad.addEventListener('click', (event) => {
 });
 
 document.addEventListener('keydown', (event) => {
-  if (replay || game.solved) {
+  if (stepPlayer || game.solved) {
     return;
   }
 
@@ -133,9 +139,20 @@ document.addEventListener('keydown', (event) => {
   }
 });
 
-replayButton.addEventListener('click', toggleReplay);
+stepsButton.addEventListener('click', enterSteps);
+stepBackButton.addEventListener('click', () => {
+  if (stepPlayer?.back()) {
+    render();
+  }
+});
+stepForwardButton.addEventListener('click', () => {
+  if (stepPlayer?.forward()) {
+    render();
+  }
+});
+stepLiveButton.addEventListener('click', exitSteps);
 checkButton.addEventListener('click', () => {
-  if (replay || game.solved) {
+  if (stepPlayer || game.solved) {
     return;
   }
 
@@ -147,47 +164,66 @@ function clearWrongMark() {
   wrongCells.get(activePuzzle.id).delete(game.selectedIndex);
 }
 
-function toggleReplay() {
-  if (replay) {
-    replay.stop();
+function hasDigitEvents() {
+  return game.events.some((event) => event.type === 'enter');
+}
+
+function enterSteps() {
+  if (stepPlayer || !hasDigitEvents()) {
     return;
   }
 
-  if (game.events.length === 0) {
-    return;
-  }
-
-  const resumeAfterReplay = game.startedAt !== null && !game.solved;
+  resumeAfterSteps = game.startedAt !== null && !game.solved;
   game.pause();
-  const player = new ReplayPlayer(game, {
-    speed: 10,
-    minimumFrameMs: 80,
-    onEvent: () => render(),
-    onFinish: (sourceGame) => {
-      game = sourceGame;
-      replay = null;
-
-      if (resumeAfterReplay && !game.solved) {
-        game.start();
-      }
-
-      render();
-    },
-  });
-
-  replay = player;
+  const player = new StepPlayer(game);
+  stepPlayer = player;
   game = player.game;
   render();
-  player.start();
+}
+
+function exitSteps() {
+  if (!stepPlayer) {
+    return;
+  }
+
+  game = stepPlayer.sourceGame;
+  stepPlayer = null;
+
+  if (resumeAfterSteps && !game.solved) {
+    game.start();
+  }
+
+  resumeAfterSteps = false;
+  render();
 }
 
 function updateClock() {
-  const elapsed = replay ? replay.getElapsedMs() : game.getElapsedMs();
+  const elapsed = stepPlayer ? stepPlayer.elapsedMs : game.getElapsedMs();
   clock.textContent = formatTime(elapsed);
 }
 
+function renderStepDetail() {
+  if (!stepPlayer) {
+    stepDetail.textContent = '';
+    return;
+  }
+
+  stepBackButton.disabled = stepPlayer.position === 0;
+  stepForwardButton.disabled = stepPlayer.position === stepPlayer.total;
+  const event = stepPlayer.currentEvent;
+
+  if (!event) {
+    stepDetail.textContent = 'Initial position';
+    return;
+  }
+
+  const deltaLabel = stepPlayer.position === 1 ? 'since start' : 'since previous digit';
+  stepDetail.textContent = `Digit ${event.digit} · Δ +${formatTime(stepPlayer.deltaMs)} ${deltaLabel}`;
+}
+
 function render() {
-  const inputDisabled = replay !== null || game.solved;
+  const stepping = stepPlayer !== null;
+  const inputDisabled = stepping || game.solved;
   const hasEntries = game.values.some((value, index) => !game.isGiven(index) && value !== 0);
   const activeWrongCells = wrongCells.get(activePuzzle.id);
 
@@ -195,19 +231,21 @@ function render() {
   puzzleSource.href = activePuzzle.source;
   puzzleSource.setAttribute('aria-label', `${activePuzzle.title} on SudokuPad`);
   board.setAttribute('aria-label', `Sudoku board for ${activePuzzle.title}`);
-  board.classList.toggle('solved', replay === null && game.solved);
-  solveStatus.textContent = replay ? 'Replaying 10×' : game.solved ? 'Solved' : '';
-  solveStatus.classList.toggle('solved', replay === null && game.solved);
-  replayButton.disabled = replay === null && game.events.length === 0;
-  replayButton.textContent = replay ? 'Stop replay' : 'Replay 10×';
-  checkButton.disabled = replay !== null || game.solved || !hasEntries;
+  board.classList.toggle('solved', !stepping && game.solved);
+  solveStatus.textContent = stepping ? `Step ${stepPlayer.position} / ${stepPlayer.total}` : game.solved ? 'Solved' : '';
+  solveStatus.classList.toggle('solved', !stepping && game.solved);
+  stepsButton.hidden = stepping;
+  stepsButton.disabled = !stepping && !hasDigitEvents();
+  stepPanel.hidden = !stepping;
+  checkButton.disabled = stepping || game.solved || !hasEntries;
+  renderStepDetail();
   keypadButtons.forEach((button) => {
     button.disabled = inputDisabled;
   });
 
   puzzleButtons.forEach((button, id) => {
     const active = id === activePuzzle.id;
-    button.disabled = replay !== null;
+    button.disabled = stepping;
     button.classList.toggle('active', active);
     button.setAttribute('aria-pressed', String(active));
   });
@@ -218,7 +256,7 @@ function render() {
     const value = game.values[index];
     const given = game.isGiven(index);
     const selected = !game.solved && index === game.selectedIndex;
-    const wrong = replay === null && !game.solved && activeWrongCells.has(index);
+    const wrong = !stepping && !game.solved && activeWrongCells.has(index);
     const description = value === 0 ? 'empty' : `digit ${value}`;
 
     cell.textContent = value === 0 ? '' : String(value);

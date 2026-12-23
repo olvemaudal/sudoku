@@ -6,13 +6,14 @@ A personal, mobile-first Sudoku trainer inspired by the New York Times Medium la
 
 - Four embedded New York Times Medium puzzles from December 19–22, 2025, with a newest-first date selector.
 - Basic 9×9 play with locked givens, an orange selected cell, a digit keypad, and clear. No candidate numbers, hints, undo, or automatic wrong-digit highlighting.
-- A per-puzzle clock that starts on page load or when a puzzle is opened, and pauses during puzzle switches and replay.
+- A per-puzzle clock that starts on page load or when a puzzle is opened, and pauses during puzzle switches and step review.
 - Session recording of selections, entries, and clears with the action, cell, digit, and elapsed time.
 - Full-grid validation: a valid solve stops the clock, marks the board **Solved**, and locks input. An incorrect full grid receives no automatic error marking.
-- **Replay 10×** during or after a solve, with an 80 ms minimum frame interval for visible animation and **Stop replay** to cancel.
+- **Steps** for manual review: **Back** and **Forward** move through digit entries, the clock shows each digit’s absolute time, and the detail line shows the delta since the previous digit. The first delta is measured from start.
+- **Live** to leave step review, restore the current board, and resume the clock if it was running.
 - **Check** to compare entered digits with the embedded solutions and highlight wrong entries in red. Givens and empty cells are ignored.
 
-Progress, event logs, and check marks are session-only and reset when the page is reloaded.
+Selections and clears are used to reconstruct each digit position but are not separate steps. Progress, event logs, step position, and check marks are session-only and reset when the page is reloaded.
 
 ## Run locally
 
@@ -36,7 +37,7 @@ The tests use Node.js built-ins; no package installation is required.
 
 The app is published with GitHub Pages from `main` at `/` and is available at [**olvemaudal.com/sudoku**](https://olvemaudal.com/sudoku/).
 
-Asset URLs currently use `?v=20251222-check`. Bump the version when changing assets to avoid browser cache issues.
+Asset URLs currently use `?v=20251222-steps`. Bump the version when changing assets to avoid browser cache issues.
 
 ## Puzzle sources
 

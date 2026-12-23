@@ -14,7 +14,7 @@ This is a personal, portrait-first Sudoku trainer inspired by the New York Times
 1. Choose one of the four dates above the board.
 2. Select an editable cell and enter a digit with the keypad or keyboard. The clock is already running.
 3. Optionally press **Check** to highlight wrong user-entered digits in red.
-4. Press **Replay 10×** after at least one recorded action to animate progress so far. **Stop replay** cancels playback.
+4. Press **Steps** after at least one digit entry, then use **Back** and **Forward** to review digit positions and their timing deltas. **Live** returns to the current game.
 5. Complete the grid correctly to stop the clock, mark the board **Solved**, and lock further input.
 
 Switching dates preserves each puzzle’s entries, timer, event log, and check marks for the current page session.
@@ -31,7 +31,7 @@ Switching dates preserves each puzzle’s entries, timer, event log, and check m
 ### Timing and event recording
 
 - The active puzzle’s timer starts during page initialization and when another puzzle is opened.
-- The timer pauses while another puzzle is active or during replay.
+- The timer pauses while another puzzle is active or during step review.
 - `SudokuGame` records selections, entries, clears, and the final solved event in memory.
 - Each event contains `{ type, cellIndex, digit, time }`, where `time` is elapsed active time in milliseconds.
 
@@ -42,14 +42,15 @@ Switching dates preserves each puzzle’s entries, timer, event log, and check m
 - An incorrect full grid receives no automatic error marking and the clock continues.
 - Editing a full grid validates it again.
 
-### Replay
+### Step review
 
-- **Replay 10×** works for both in-progress and solved games after the first recorded action.
-- `ReplayPlayer` copies the current event log and applies it to a separate game, preserving the source state.
-- Playback uses 10× timing with an 80 ms minimum frame interval so rapid actions remain visible.
-- Initial and trailing idle time are preserved.
-- The source timer pauses during playback and resumes afterward if it was running.
-- **Stop replay** cancels pending playback and restores the current board.
+- **Steps** works for both in-progress and solved games after the first digit entry.
+- `StepPlayer` copies the event log and reconstructs each digit position in a separate game, preserving the source state.
+- Only digit-entry events count as steps. Selections, clears, and the solved marker are not separate steps; earlier selections and clears are applied when reconstructing each digit position.
+- Step review opens at the most recent digit position. **Back** and **Forward** move through the digit history and disable at the bounds.
+- The clock shows the selected digit’s absolute elapsed time. The detail line shows the digit and the delta since the previous digit; the first delta is measured from start.
+- The source timer pauses during step review and resumes afterward if it was running.
+- **Live** restores the current board, including any actions later than the displayed digit position.
 
 ### Manual checking
 
@@ -57,19 +58,19 @@ Switching dates preserves each puzzle’s entries, timer, event log, and check m
 - Wrong entries receive a red background, red digit color, and a red inset outline.
 - Givens and empty cells are ignored.
 - Editing a marked cell clears its mark until the next check; other marks remain.
-- Check marks are hidden during replay and restored afterward.
+- Check marks are hidden during step review and restored afterward.
 
 ## Project structure
 
 | File | Responsibility |
 | --- | --- |
-| `index.html` | Page layout, puzzle picker, clock, status, replay control, board, keypad, and Check button |
+| `index.html` | Page layout, puzzle picker, clock, status, step controls, board, keypad, and Check button |
 | `styles.css` | Portrait layout, grid, colors, selected/solved/wrong states, and control styling |
 | `puzzles.js` | Puzzle metadata, givens, solution strings, and SudokuPad source links |
 | `game.js` | Game state, timer, event log, input rules, solve validation, and wrong-digit detection |
-| `replay.js` | Timed replay scheduling, speed control, minimum frame timing, and cancellation |
-| `app.js` | DOM rendering, puzzle switching, input wiring, timer display, Check, and replay integration |
-| `test/` | Node.js tests for game logic, replay timing, puzzle data, and static controls |
+| `steps.js` | Digit-position reconstruction, Back/Forward navigation, and absolute/delta timing |
+| `app.js` | DOM rendering, puzzle switching, input wiring, timer display, Check, and step-review integration |
+| `test/` | Node.js tests for game logic, step navigation, puzzle data, and static controls |
 | `README.md` | Short usage and feature overview |
 | `handover.md` | This document |
 
@@ -79,8 +80,9 @@ Switching dates preserves each puzzle’s entries, timer, event log, and check m
 - `puzzle` is an 81-number array with `0` for empty cells.
 - `solution` is an 81-digit string used only by **Check**.
 - `SudokuGame` keeps the original givens, current values, selected cell, elapsed time, running state, solved state, and events.
-- `app.js` keeps one game and one wrong-cell set per puzzle in maps, plus the active puzzle and optional replay player.
-- Event logs, timers, entries, and check marks are not persisted outside the page session.
+- `StepPlayer` keeps the source game, a copied event log, digit-event indices, the current step index, and a separate reconstructed game.
+- `app.js` keeps one game and one wrong-cell set per puzzle in maps, plus the active puzzle and optional step player.
+- Event logs, timers, entries, step positions, and check marks are not persisted outside the page session.
 
 ## Local verification
 
@@ -90,19 +92,19 @@ Run the test suite:
 npm test
 ```
 
-At handover, all **30 tests** pass. They cover puzzle uniqueness, embedded solutions, input rules, timers, event recording, correct and incorrect full grids, wrong-digit detection, replay timing, minimum frame spacing, cancellation, and static controls.
+At handover, all **27 tests** pass. They cover puzzle uniqueness, embedded solutions, input rules, timers, event recording, correct and incorrect full grids, wrong-digit detection, Back/Forward reconstruction, timing deltas, trailing clears, and static controls.
 
 Additional checks used during development:
 
 ```sh
 node --check app.js
 node --check game.js
-node --check replay.js
+node --check steps.js
 node --check puzzles.js
 git diff --check
 ```
 
-A loopback static-server smoke test is also used to verify that the HTML, CSS, and JavaScript modules return HTTP 200. No graphical browser automation is available in the development sandbox, so manual visual interaction testing is still recommended.
+A loopback static-server smoke test is also used to verify that the HTML, CSS, and JavaScript modules return HTTP 200. Manual visual interaction testing is still recommended.
 
 ## Deployment
 
@@ -110,16 +112,16 @@ A loopback static-server smoke test is also used to verify that the HTML, CSS, a
 - The custom domain is `olvemaudal.com`; GitHub supplies the project path `/sudoku/`.
 - DNS already points to GitHub Pages, so routine app updates do not require DNS changes.
 - Pushing to `main` triggers Pages deployment.
-- Asset URLs currently use `?v=20251222-check`. Bump this version for future asset changes because GitHub Pages responses use a 10-minute cache lifetime.
+- Asset URLs currently use `?v=20251222-steps`. Bump this version for future asset changes because GitHub Pages responses use a 10-minute cache lifetime.
 - The HTML itself can still be cached; a hard refresh may be needed immediately after a deployment.
-- During the last verification, the Pages build-history API lagged behind the live deployment. The remote commit and live versioned assets were verified directly.
+- During an earlier verification, the Pages build-history API lagged behind the live deployment. The remote commit and live versioned assets were verified directly.
 
 ## Known limitations
 
-- Progress, timers, event logs, and check marks are session-only and reset on reload.
+- Progress, timers, event logs, step positions, and check marks are session-only and reset on reload.
 - Only four hardcoded puzzles are included; new dates are not fetched automatically.
 - Solution strings are embedded for **Check** and are visible in the client source.
-- Very rapid action bursts are slowed by the 80 ms minimum frame interval so they remain visible; those bursts are not strictly 10×.
+- Step review opens at the most recent digit position. A later clear is not a separate step; press **Live** to return to the current board.
 - There is no backend, account system, synchronization, or sharing.
 - Visual behavior has not been exercised with graphical browser automation in the sandbox.
 
@@ -127,6 +129,6 @@ A loopback static-server smoke test is also used to verify that the HTML, CSS, a
 
 - Persist games and event logs with `localStorage`.
 - Add more puzzles or automatic date-based puzzle loading.
-- Add a pre-recorded demonstration solve for quick replay testing.
-- Make replay speed adjustable.
+- Add a pre-recorded demonstration solve for quick step-review testing.
+- Add bookmarks or export for recorded solves.
 - Add browser-based interaction and visual regression tests.

@@ -8,8 +8,8 @@ const appScript = readFileSync(new URL('../app.js', import.meta.url), 'utf8');
 
 test('the page is mobile-ready and loads versioned app assets', () => {
   assert.match(html, /name="viewport"/);
-  assert.match(html, /href="styles\.css\?v=20251222-check"/);
-  assert.match(html, /type="module" src="app\.js\?v=20251222-check"/);
+  assert.match(html, /href="styles\.css\?v=20251222-steps"/);
+  assert.match(html, /type="module" src="app\.js\?v=20251222-steps"/);
 });
 
 test('the puzzle list and source appear above the board', () => {
@@ -23,24 +23,32 @@ test('the puzzle list and source appear above the board', () => {
   assert.match(html, /id="puzzle-title"/);
 });
 
-test('the clock, solve status, and replay control appear above the board', () => {
+test('the clock, status, and step controls appear above the board', () => {
   const clockIndex = html.indexOf('id="clock"');
   const statusIndex = html.indexOf('id="solve-status"');
-  const replayIndex = html.indexOf('id="replay-button"');
+  const stepsIndex = html.indexOf('id="steps-button"');
+  const panelIndex = html.indexOf('id="step-panel"');
   const boardIndex = html.indexOf('id="board"');
 
   assert.ok(clockIndex > 0);
   assert.ok(statusIndex > clockIndex);
-  assert.ok(replayIndex > statusIndex);
-  assert.ok(boardIndex > replayIndex);
+  assert.ok(stepsIndex > statusIndex);
+  assert.ok(panelIndex > stepsIndex);
+  assert.ok(boardIndex > panelIndex);
 });
 
-test('the active clock starts on load and replay is available at 10x', () => {
+test('the active clock starts on load and manual step controls replace timed replay', () => {
   assert.match(appScript, /let game = games\.get\(activePuzzle\.id\);\ngame\.start\(\);/);
-  assert.match(appScript, /speed: 10/);
-  assert.match(appScript, /minimumFrameMs: 80/);
-  assert.match(html, /id="replay-button"[^>]*disabled>Replay 10×<\/button>/);
-  assert.doesNotMatch(html, /id="replay-button"[^>]*hidden/);
+  assert.match(appScript, /new StepPlayer/);
+  assert.match(appScript, /deltaMs/);
+  assert.match(appScript, /since previous digit/);
+  assert.doesNotMatch(appScript, /ReplayPlayer|speed: 10|minimumFrameMs/);
+  assert.match(html, /id="steps-button"[^>]*disabled>Steps<\/button>/);
+  assert.match(html, /id="step-back"/);
+  assert.match(html, /id="step-forward"/);
+  assert.match(html, /id="step-live"/);
+  assert.match(html, /id="step-detail"/);
+  assert.doesNotMatch(html, /replay-button|Replay 10×/);
 });
 
 test('the check button follows the keypad and wrong digits have red styling', () => {
@@ -63,11 +71,14 @@ test('the page omits candidate and undo controls', () => {
   assert.doesNotMatch(html, /candidate|undo/i);
 });
 
-test('the layout includes the puzzle list, game status, square grid, and keypad', () => {
+test('the layout includes the puzzle list, game status, step controls, grid, and keypad', () => {
   assert.match(css, /\.puzzle-list/);
   assert.match(css, /grid-template-columns:\s*repeat\(4,/);
   assert.match(css, /\.game-meta/);
-  assert.match(css, /\.replay-button/);
+  assert.match(css, /\.steps-button/);
+  assert.match(css, /\.step-panel/);
+  assert.match(css, /\.step-detail/);
+  assert.doesNotMatch(css, /\.replay-button/);
   assert.match(css, /\.board\.solved/);
   assert.match(css, /transition: background-color 80ms linear/);
   assert.match(css, /aspect-ratio:\s*1/);
